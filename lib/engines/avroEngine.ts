@@ -90,6 +90,7 @@ const CONJUNCT_SHORTCUTS: Array<[string, string]> = [
   ["kkh", "ক্ষ"],
   ["ksh", "ক্ষ"],
   ["gg", "জ্ঞ"],
+  ["gy", "জ্ঞ"],
   ["jn", "জ্ঞ"],
   ["shr", "শ্র"],
   ["ntr", "ন্ত্র"],
