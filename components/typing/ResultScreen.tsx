@@ -84,13 +84,13 @@ export default function ResultScreen({ result, settings, isPersonalBest, onResta
       <div className="flex gap-3 pt-2">
         <button
           onClick={onRestart}
-          className="px-4 py-2 rounded-lg bg-accent text-accent-contrast font-semibold hover:opacity-90 transition-colors"
+          className="px-5 py-2.5 rounded-full bg-accent text-accent-contrast font-semibold shadow-sm shadow-accent/30 transition-all duration-200 ease-out hover:bg-accent-hover active:scale-95"
         >
           Restart (Esc)
         </button>
         <button
           onClick={handleShare}
-          className="px-4 py-2 rounded-lg bg-surface-2 text-text font-medium hover:bg-border transition-colors"
+          className="px-5 py-2.5 rounded-full bg-surface-2 text-text font-medium transition-all duration-200 ease-out hover:bg-border active:scale-95"
         >
           {copied ? "Copied!" : "Share result"}
         </button>

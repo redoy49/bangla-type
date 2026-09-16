@@ -8,21 +8,23 @@
   --text: #f2f2f2;
   --text-dim: #9a9a9a;
   --text-faint: #5c5c5c;
-  --accent: #facc15;
-  --accent-contrast: #171717;
+  --accent: #d97757;
+  --accent-hover: #e28b6d;
+  --accent-contrast: #fffaf7;
   --danger: #f87171;
 }
 
 :root.light {
-  --bg: #fafafa;
+  --bg: #faf9f7;
   --surface: #ffffff;
-  --surface-2: #f0f0f0;
-  --border: #e2e2e2;
-  --text: #171717;
-  --text-dim: #6b6b6b;
-  --text-faint: #b5b5b5;
-  --accent: #b45309;
-  --accent-contrast: #ffffff;
+  --surface-2: #f2efec;
+  --border: #e5e0da;
+  --text: #201c1a;
+  --text-dim: #6b6560;
+  --text-faint: #c2bbb2;
+  --accent: #c1633c;
+  --accent-hover: #ad5733;
+  --accent-contrast: #fffaf7;
   --danger: #dc2626;
 }
 
@@ -35,6 +37,7 @@
   --color-text-dim: var(--text-dim);
   --color-text-faint: var(--text-faint);
   --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
   --color-accent-contrast: var(--accent-contrast);
   --color-danger: var(--danger);
   --font-mono: var(--font-geist-mono);
@@ -47,10 +50,11 @@ body {
 }
 
 @keyframes caret-blink {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0; }
+  0%, 45% { opacity: 1; }
+  55%, 100% { opacity: 0; }
 }
 
 .animate-caret-blink {
-  animation: caret-blink 1s step-end infinite;
+  animation: caret-blink 1.05s ease-in-out infinite;
+  animation-delay: 0.4s;
 }

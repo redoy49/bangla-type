@@ -7,13 +7,20 @@ export default function Header() {
       <Link href="/" className="text-lg font-bold tracking-tight">
         Bangla<span className="text-accent">Type</span>
       </Link>
-      <nav className="flex items-center gap-4 text-sm text-text-dim">
-        <Link href="/" className="hover:text-text transition-colors">
+      <nav className="flex items-center gap-1.5 text-sm text-text-dim">
+        <Link
+          href="/"
+          className="px-3.5 py-1.5 rounded-full hover:bg-surface-2 hover:text-text transition-all duration-200 ease-out"
+        >
           Test
         </Link>
-        <Link href="/history" className="hover:text-text transition-colors">
+        <Link
+          href="/history"
+          className="px-3.5 py-1.5 rounded-full hover:bg-surface-2 hover:text-text transition-all duration-200 ease-out"
+        >
           History
         </Link>
+        <span className="w-2" />
         <ThemeToggle />
       </nav>
     </header>

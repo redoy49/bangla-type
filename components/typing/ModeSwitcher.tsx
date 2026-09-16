@@ -52,11 +52,11 @@ function Pill({
       type="button"
       disabled={disabled}
       onClick={onClick}
-      className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
+      className={`px-3.5 py-1.5 rounded-full text-sm font-medium transition-all duration-200 ease-out ${
         active
-          ? "bg-accent text-accent-contrast"
-          : "bg-surface-2/70 text-text-dim hover:bg-surface-2"
-      } ${disabled ? "opacity-40 cursor-not-allowed" : "cursor-pointer"}`}
+          ? "bg-accent text-accent-contrast shadow-sm shadow-accent/30"
+          : "bg-surface-2/50 text-text-dim hover:bg-surface-2 hover:text-text hover:-translate-y-px"
+      } ${disabled ? "opacity-40 cursor-not-allowed" : "cursor-pointer active:scale-95"}`}
     >
       {children}
     </button>
