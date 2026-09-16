@@ -54,8 +54,8 @@ function Pill({
       onClick={onClick}
       className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
         active
-          ? "bg-amber-400 text-neutral-900"
-          : "bg-neutral-800/70 text-neutral-300 hover:bg-neutral-700/70"
+          ? "bg-accent text-accent-contrast"
+          : "bg-surface-2/70 text-text-dim hover:bg-surface-2"
       } ${disabled ? "opacity-40 cursor-not-allowed" : "cursor-pointer"}`}
     >
       {children}
@@ -86,7 +86,7 @@ export default function ModeSwitcher({ settings, onChange, locked }: ModeSwitche
         ))}
       </div>
 
-      <div className="w-px h-5 bg-neutral-800" />
+      <div className="w-px h-5 bg-border" />
 
       <div className="flex gap-1.5">
         {availableKeyboardModes.map((m) => (
@@ -101,7 +101,7 @@ export default function ModeSwitcher({ settings, onChange, locked }: ModeSwitche
         ))}
       </div>
 
-      <div className="w-px h-5 bg-neutral-800" />
+      <div className="w-px h-5 bg-border" />
 
       <div className="flex gap-1.5">
         {TEST_MODES.map((m) => (
@@ -118,7 +118,7 @@ export default function ModeSwitcher({ settings, onChange, locked }: ModeSwitche
 
       {settings.testMode === "time" && (
         <>
-          <div className="w-px h-5 bg-neutral-800" />
+          <div className="w-px h-5 bg-border" />
           <div className="flex gap-1.5">
             {DURATIONS.map((d) => (
               <Pill key={d} active={settings.duration === d} disabled={locked} onClick={() => onChange({ duration: d })}>
@@ -131,7 +131,7 @@ export default function ModeSwitcher({ settings, onChange, locked }: ModeSwitche
 
       {settings.testMode === "words" && (
         <>
-          <div className="w-px h-5 bg-neutral-800" />
+          <div className="w-px h-5 bg-border" />
           <div className="flex gap-1.5">
             {WORD_COUNTS.map((w) => (
               <Pill key={w} active={settings.wordCount === w} disabled={locked} onClick={() => onChange({ wordCount: w })}>
@@ -144,7 +144,7 @@ export default function ModeSwitcher({ settings, onChange, locked }: ModeSwitche
 
       {settings.language === "bangla" && settings.testMode !== "custom" && (
         <>
-          <div className="w-px h-5 bg-neutral-800" />
+          <div className="w-px h-5 bg-border" />
           <div className="flex gap-1.5">
             {CATEGORIES.map((c) => (
               <Pill key={c.value} active={settings.category === c.value} disabled={locked} onClick={() => onChange({ category: c.value })}>
@@ -161,7 +161,7 @@ export default function ModeSwitcher({ settings, onChange, locked }: ModeSwitche
           value={settings.customText}
           onChange={(e) => onChange({ customText: e.target.value })}
           placeholder="Paste or type custom text here…"
-          className="w-full mt-2 rounded-lg bg-neutral-800/70 border border-neutral-700 p-2 text-neutral-200 text-sm min-h-16 disabled:opacity-40"
+          className="w-full mt-2 rounded-lg bg-surface-2/70 border border-border p-2 text-text text-sm min-h-16 disabled:opacity-40"
         />
       )}
     </div>

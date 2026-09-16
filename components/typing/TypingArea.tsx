@@ -5,10 +5,10 @@ import Caret from "@/components/typing/Caret";
 import { compareGraphemes, splitGraphemes, type CharState } from "@/lib/engines/graphemeEngine";
 
 const STATE_CLASS: Record<CharState, string> = {
-  pending: "text-neutral-500",
-  correct: "text-neutral-100",
-  incorrect: "text-red-400 underline decoration-red-500/70",
-  extra: "text-red-500/80",
+  pending: "text-text-faint",
+  correct: "text-text",
+  incorrect: "text-danger underline decoration-danger/70",
+  extra: "text-danger/80",
 };
 
 interface WordProps {
@@ -23,7 +23,7 @@ const Word = memo(function Word({ chars, typed, isCurrent, locale }: WordProps) 
     return (
       <span className="mr-[0.6ch]">
         {chars.map((c, i) => (
-          <span key={i} className="text-neutral-500">
+          <span key={i} className="text-text-faint">
             {c}
           </span>
         ))}
@@ -76,7 +76,7 @@ export default function TypingArea({
       onPaste={(e) => e.preventDefault()}
       onCopy={(e) => e.preventDefault()}
       onContextMenu={(e) => e.preventDefault()}
-      className={`select-none outline-none rounded-xl border border-neutral-800 bg-neutral-900/40 p-6 text-2xl leading-relaxed tracking-wide font-medium max-h-[9.5em] overflow-hidden focus:border-amber-500/50 transition-colors ${
+      className={`select-none outline-none rounded-xl border border-border bg-surface/60 p-6 text-2xl leading-relaxed tracking-wide font-medium max-h-[9.5em] overflow-hidden focus:border-accent/50 transition-colors flex flex-wrap content-start ${
         disabled ? "opacity-60" : ""
       }`}
       style={{ fontFamily: locale === "bn" ? "var(--font-bangla)" : "var(--font-mono)" }}

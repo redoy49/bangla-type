@@ -88,11 +88,18 @@ export function useTypingTest(settings: TestSettings): UseTypingTestApi {
   const currentTypedRef = useRef("");
   const currentIndexRef = useRef(0);
 
-  statusRef.current = status;
-  wordsRef.current = words;
-  typedWordsRef.current = typedWords;
-  currentTypedRef.current = currentTyped;
-  currentIndexRef.current = currentWordIndex;
+  // Mirror the latest state into refs so event handlers (created once via
+  // useCallback) can always read current values without needing every
+  // state variable in their dependency array. Assigning in an effect
+  // (rather than during render) keeps render pure — handlers only ever
+  // run after commit anyway, so this is never stale when it matters.
+  useEffect(() => {
+    statusRef.current = status;
+    wordsRef.current = words;
+    typedWordsRef.current = typedWords;
+    currentTypedRef.current = currentTyped;
+    currentIndexRef.current = currentWordIndex;
+  }, [status, words, typedWords, currentTyped, currentWordIndex]);
 
   const wordGraphemes = useMemo(
     () => words.map((w) => splitGraphemes(w, locale)),
@@ -301,11 +308,9 @@ export function useTypingTest(settings: TestSettings): UseTypingTestApi {
 
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        resetInternal(buildFreshWords());
-        return;
-      }
+      // Escape is handled globally by the page (works even once this
+      // element unmounts on the results screen) — ignore it here.
+      if (e.key === "Escape") return;
 
       if (statusRef.current === "finished") return;
       if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -327,7 +332,7 @@ export function useTypingTest(settings: TestSettings): UseTypingTestApi {
 
       handleCharacter(e);
     },
-    [resetInternal, buildFreshWords, startIfNeeded, backspaceWithinWord, commitWord, handleCharacter]
+    [startIfNeeded, backspaceWithinWord, commitWord, handleCharacter]
   );
 
   const restart = useCallback(() => {

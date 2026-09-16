@@ -1,69 +1,144 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import { useEffect, useRef, useState } from "react";
+import { useTypingTest } from "@/hooks/useTypingTest";
+import TypingArea from "@/components/typing/TypingArea";
+import StatsPanel from "@/components/typing/StatsPanel";
+import ModeSwitcher from "@/components/typing/ModeSwitcher";
+import ResultScreen from "@/components/typing/ResultScreen";
+import { calculateSkillScore, getSkillLevel } from "@/lib/skillScore";
+import {
+  getPersonalBest,
+  loadHistory,
+  loadSettings,
+  recordDailyStreak,
+  saveHistoryEntry,
+  saveSettings,
+} from "@/lib/storage";
+import type { TestHistoryEntry, TestSettings } from "@/lib/types";
+
+const DEFAULT_SETTINGS: TestSettings = {
+  language: "english",
+  keyboardMode: "english",
+  testMode: "time",
+  duration: 30,
+  wordCount: 25,
+  category: "general",
+  customText: "",
+  soundEnabled: false,
+};
+
+export default function HomePage() {
+  const [settings, setSettings] = useState<TestSettings>(DEFAULT_SETTINGS);
+  const [hydrated, setHydrated] = useState(false);
+  const [isPersonalBest, setIsPersonalBest] = useState(false);
+  const savedResultRef = useRef<number | null>(null); // guards against double-saving one result
+
+  useEffect(() => {
+    // One-time read of localStorage, unavailable during SSR — see the same
+    // justification in ThemeProvider.tsx.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setSettings(loadSettings(DEFAULT_SETTINGS));
+    setHydrated(true);
+  }, []);
+
+  useEffect(() => {
+    if (hydrated) saveSettings(settings);
+  }, [settings, hydrated]);
+
+  const test = useTypingTest(settings);
+
+  useEffect(() => {
+    function onGlobalKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        test.restart();
+      }
+    }
+    window.addEventListener("keydown", onGlobalKeyDown);
+    return () => window.removeEventListener("keydown", onGlobalKeyDown);
+  }, [test.restart]);
+
+  useEffect(() => {
+    if (!test.result || savedResultRef.current === test.result.elapsedMs) return;
+    savedResultRef.current = test.result.elapsedMs;
+
+    const history = loadHistory();
+    const previousBest = getPersonalBest(history, settings.language, settings.keyboardMode);
+    const beatBest = !previousBest || test.result.wpm > previousBest.wpm;
+    setIsPersonalBest(beatBest);
+
+    const totalChars = test.result.correctChars + test.result.incorrectChars + test.result.extraChars;
+    const skillScore = calculateSkillScore({
+      wpm: test.result.wpm,
+      accuracy: test.result.accuracy,
+      consistency: test.result.consistency,
+      backspaces: test.result.backspaces,
+      totalChars,
+    });
+
+    const entry: TestHistoryEntry & { mistakeMap?: Record<string, number> } = {
+      id: crypto.randomUUID(),
+      date: new Date().toISOString(),
+      language: settings.language,
+      keyboardMode: settings.keyboardMode,
+      testMode: settings.testMode,
+      wpm: test.result.wpm,
+      accuracy: test.result.accuracy,
+      consistency: test.result.consistency,
+      correctChars: test.result.correctChars,
+      incorrectChars: test.result.incorrectChars,
+      durationMs: test.result.elapsedMs,
+      skillScore,
+      skillLevel: getSkillLevel(skillScore),
+      mistakeMap: test.result.mistakeMap,
+    };
+
+    saveHistoryEntry(entry);
+    recordDailyStreak();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [test.result]);
+
+  const locked = test.status === "running";
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <div className="flex-1 flex flex-col max-w-4xl w-full mx-auto px-6 py-10 gap-6">
+      <ModeSwitcher
+        settings={settings}
+        onChange={(next) => setSettings((prev) => ({ ...prev, ...next }))}
+        locked={locked}
+      />
+
+      {test.status !== "finished" ? (
+        <div className="flex flex-col gap-4 mt-4">
+          <StatsPanel stats={test.liveStats} settings={settings} running={test.status === "running"} />
+          <TypingArea
+            wordGraphemes={test.wordGraphemes}
+            typedWords={test.typedWords}
+            currentWordIndex={test.currentWordIndex}
+            currentTyped={test.currentTyped}
+            locale={test.locale}
+            disabled={false}
+            onKeyDown={test.handleKeyDown}
+          />
+          <p className="text-text-faint text-xs">
+            {settings.language === "bangla"
+              ? settings.keyboardMode === "avro"
+                ? "Type in English letters — Avro converts phonetically as you go (e.g. \"kobita\" → কবিতা)."
+                : "Bijoy Bayanno layout active — type using standard Bijoy key positions."
+              : "Start typing to begin. Press Esc to restart."}
           </p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+      ) : (
+        <div className="mt-4" onKeyDown={(e) => e.key === "Escape" && test.restart()} tabIndex={-1}>
+          <ResultScreen
+            result={test.result!}
+            settings={settings}
+            isPersonalBest={isPersonalBest}
+            onRestart={test.restart}
+          />
         </div>
-      </main>
+      )}
     </div>
   );
 }
