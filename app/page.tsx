@@ -1,11 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { motion } from "motion/react";
 import { useTypingTest } from "@/hooks/useTypingTest";
 import TypingArea from "@/components/typing/TypingArea";
 import StatsPanel from "@/components/typing/StatsPanel";
 import ModeSwitcher from "@/components/typing/ModeSwitcher";
 import ResultScreen from "@/components/typing/ResultScreen";
+import SoundToggle from "@/components/ui/SoundToggle";
+import AdSlot from "@/components/ads/AdSlot";
 import { calculateSkillScore, getSkillLevel } from "@/lib/skillScore";
 import {
   getPersonalBest,
@@ -103,14 +106,32 @@ export default function HomePage() {
 
   return (
     <div className="flex-1 flex flex-col max-w-4xl w-full mx-auto px-6 py-10 gap-6">
-      <ModeSwitcher
-        settings={settings}
-        onChange={(next) => setSettings((prev) => ({ ...prev, ...next }))}
-        locked={locked}
-      />
+      <motion.div
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.35, ease: "easeOut" }}
+        className="flex items-start justify-between gap-3"
+      >
+        <div className="flex-1">
+          <ModeSwitcher
+            settings={settings}
+            onChange={(next) => setSettings((prev) => ({ ...prev, ...next }))}
+            locked={locked}
+          />
+        </div>
+        <SoundToggle
+          enabled={settings.soundEnabled}
+          onToggle={() => setSettings((prev) => ({ ...prev, soundEnabled: !prev.soundEnabled }))}
+        />
+      </motion.div>
 
       {test.status !== "finished" ? (
-        <div className="flex flex-col gap-4 mt-4">
+        <motion.div
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.35, delay: 0.08, ease: "easeOut" }}
+          className="flex flex-col gap-4 mt-4"
+        >
           <StatsPanel stats={test.liveStats} settings={settings} running={test.status === "running"} />
           <TypingArea
             wordGraphemes={test.wordGraphemes}
@@ -128,15 +149,16 @@ export default function HomePage() {
                 : "Bijoy Bayanno layout active — type using standard Bijoy key positions."
               : "Start typing to begin. Press Esc to restart."}
           </p>
-        </div>
+        </motion.div>
       ) : (
-        <div className="mt-4" onKeyDown={(e) => e.key === "Escape" && test.restart()} tabIndex={-1}>
+        <div className="mt-4 flex flex-col gap-6" onKeyDown={(e) => e.key === "Escape" && test.restart()} tabIndex={-1}>
           <ResultScreen
             result={test.result!}
             settings={settings}
             isPersonalBest={isPersonalBest}
             onRestart={test.restart}
           />
+          <AdSlot slot="results-page" format="horizontal" />
         </div>
       )}
     </div>

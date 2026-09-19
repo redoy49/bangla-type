@@ -34,6 +34,7 @@ import {
 import { calculateConsistency } from "@/lib/utils/accuracy";
 import { generateWords } from "@/lib/wordGenerator";
 import { buildTestText } from "@/lib/utils/unicodeHelper";
+import { playBackspaceClick, playErrorTone, playKeyClick, playWordCommit } from "@/lib/sound";
 import type { TestSettings } from "@/lib/types";
 
 const STATS_INTERVAL_MS = 250;
@@ -215,11 +216,31 @@ export function useTypingTest(settings: TestSettings): UseTypingTestApi {
     }
   }, []);
 
+  // Plays a soft click for a correctly-landed keystroke or a distinct low
+  // tone when the most recently typed grapheme doesn't match the target —
+  // gated behind the user's sound preference. Correctness is recomputed
+  // independently here (cheap: one short word) rather than waiting on the
+  // comparedCurrentWord memo, since that hasn't re-rendered yet at the
+  // point this fires.
+  const emitTypingSound = useCallback(
+    (nextTyped: string) => {
+      if (!settings.soundEnabled) return;
+      const target = wordGraphemes[currentIndexRef.current] ?? [];
+      const typedG = splitGraphemes(nextTyped, locale);
+      const lastIdx = typedG.length - 1;
+      const isError = lastIdx >= 0 && (lastIdx >= target.length || typedG[lastIdx] !== target[lastIdx]);
+      if (isError) playErrorTone();
+      else playKeyClick();
+    },
+    [settings.soundEnabled, wordGraphemes, locale]
+  );
+
   const commitWord = useCallback(() => {
     const idx = currentIndexRef.current;
     const target = wordGraphemes[idx] ?? [];
     const typed = splitGraphemes(currentTypedRef.current, locale);
     trackMistakes(target, typed);
+    if (settings.soundEnabled) playWordCommit();
 
     setTypedWords((prev) => [...prev, currentTypedRef.current]);
     wordRomanBuffersRef.current.push(romanBufferRef.current);
@@ -233,10 +254,11 @@ export function useTypingTest(settings: TestSettings): UseTypingTestApi {
       return;
     }
     ensureMoreWords();
-  }, [wordGraphemes, locale, trackMistakes, settings.testMode, settings.wordCount, finishTest, ensureMoreWords]);
+  }, [wordGraphemes, locale, trackMistakes, settings.testMode, settings.wordCount, settings.soundEnabled, finishTest, ensureMoreWords]);
 
   const backspaceWithinWord = useCallback(() => {
     backspaceCountRef.current += 1;
+    if (settings.soundEnabled) playBackspaceClick();
 
     if (settings.keyboardMode === "bijoy") {
       const { output, pendingPreBase } = applyBijoyKey(
@@ -275,19 +297,18 @@ export function useTypingTest(settings: TestSettings): UseTypingTestApi {
     setCurrentWordIndex(prevIdx);
     setCurrentTyped(prevWord);
     romanBufferRef.current = prevRoman;
-  }, [settings.keyboardMode, locale]);
+  }, [settings.keyboardMode, settings.soundEnabled, locale]);
 
   const handleCharacter = useCallback(
     (e: React.KeyboardEvent) => {
+      let nextTyped: string;
+
       if (settings.keyboardMode === "avro") {
         // Only feed roman letters/punctuation into the phonetic buffer.
         if (e.key.length !== 1) return;
         romanBufferRef.current += e.key;
-        setCurrentTyped(transliterateAvro(romanBufferRef.current));
-        return;
-      }
-
-      if (settings.keyboardMode === "bijoy") {
+        nextTyped = transliterateAvro(romanBufferRef.current);
+      } else if (settings.keyboardMode === "bijoy") {
         const bijoyEvent: BijoyKeyEvent = { key: e.key, shiftKey: e.shiftKey };
         const { output, pendingPreBase } = applyBijoyKey(
           currentTypedRef.current,
@@ -295,15 +316,17 @@ export function useTypingTest(settings: TestSettings): UseTypingTestApi {
           bijoyEvent
         );
         bijoyPendingRef.current = pendingPreBase;
-        setCurrentTyped(output);
-        return;
+        nextTyped = output;
+      } else {
+        // English: raw passthrough of printable characters.
+        if (e.key.length !== 1) return;
+        nextTyped = currentTypedRef.current + e.key;
       }
 
-      // English: raw passthrough of printable characters.
-      if (e.key.length !== 1) return;
-      setCurrentTyped((prev) => prev + e.key);
+      emitTypingSound(nextTyped);
+      setCurrentTyped(nextTyped);
     },
-    [settings.keyboardMode]
+    [settings.keyboardMode, emitTypingSound]
   );
 
   const handleKeyDown = useCallback(

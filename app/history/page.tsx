@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { LuFlame, LuGauge, LuListChecks, LuTrophy } from "react-icons/lu";
 import { getMistakeHeatmap, getStreak, loadHistory } from "@/lib/storage";
+import AdSlot from "@/components/ads/AdSlot";
 import type { TestHistoryEntry } from "@/lib/types";
 
 function formatDate(iso: string): string {
@@ -46,13 +48,19 @@ export default function HistoryPage() {
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         {[
-          { label: "Tests taken", value: history.length },
-          { label: "Best WPM", value: bestWpm },
-          { label: "Avg. accuracy", value: `${avgAccuracy}%` },
-          { label: "Current streak", value: `${streak.current}d` },
+          { label: "Tests taken", value: history.length, icon: LuListChecks },
+          { label: "Best WPM", value: bestWpm, icon: LuGauge },
+          { label: "Avg. accuracy", value: `${avgAccuracy}%`, icon: LuTrophy },
+          { label: "Current streak", value: `${streak.current}d`, icon: LuFlame },
         ].map((s) => (
-          <div key={s.label} className="rounded-xl border border-border bg-surface p-4 flex flex-col gap-1">
-            <span className="text-text-faint text-xs uppercase tracking-wider">{s.label}</span>
+          <div
+            key={s.label}
+            className="group rounded-xl border border-border bg-surface p-4 flex flex-col gap-1 transition-all duration-200 hover:-translate-y-0.5 hover:border-accent/30 hover:shadow-lg hover:shadow-accent/10"
+          >
+            <span className="flex items-center gap-1.5 text-text-faint text-xs uppercase tracking-wider">
+              <s.icon size={13} className="text-accent/70 group-hover:text-accent transition-colors" />
+              {s.label}
+            </span>
             <span className="text-2xl font-semibold tabular-nums">{s.value}</span>
           </div>
         ))}
@@ -70,7 +78,7 @@ export default function HistoryPage() {
                 <div
                   key={char}
                   title={`${count} mistakes`}
-                  className="w-11 h-11 flex items-center justify-center rounded-lg text-lg font-medium border border-border"
+                  className="w-11 h-11 flex items-center justify-center rounded-lg text-lg font-medium border border-border transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:shadow-danger/10"
                   style={{ backgroundColor: `color-mix(in srgb, var(--danger) ${Math.round(intensity * 60)}%, var(--surface))` }}
                 >
                   {char}
@@ -114,6 +122,8 @@ export default function HistoryPage() {
           </div>
         )}
       </div>
+
+      <AdSlot slot="history-page" format="horizontal" />
     </div>
   );
 }

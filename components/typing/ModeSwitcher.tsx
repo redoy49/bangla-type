@@ -1,5 +1,6 @@
 "use client";
 
+import Segmented from "@/components/ui/Segmented";
 import type { BanglaCategory, Duration, Language, KeyboardMode, TestMode, TestSettings, WordCount } from "@/lib/types";
 
 interface ModeSwitcherProps {
@@ -26,8 +27,17 @@ const TEST_MODES: { value: TestMode; label: string }[] = [
   { value: "custom", label: "Custom" },
 ];
 
-const DURATIONS: Duration[] = [15, 30, 60];
-const WORD_COUNTS: WordCount[] = [10, 25, 50, 100];
+const DURATIONS: { value: `${Duration}`; label: string }[] = [
+  { value: "15", label: "15s" },
+  { value: "30", label: "30s" },
+  { value: "60", label: "60s" },
+];
+const WORD_COUNTS: { value: `${WordCount}`; label: string }[] = [
+  { value: "10", label: "10" },
+  { value: "25", label: "25" },
+  { value: "50", label: "50" },
+  { value: "100", label: "100" },
+];
 const CATEGORIES: { value: BanglaCategory; label: string }[] = [
   { value: "general", label: "General" },
   { value: "formal", label: "Office" },
@@ -36,123 +46,63 @@ const CATEGORIES: { value: BanglaCategory; label: string }[] = [
   { value: "casual", label: "Casual" },
 ];
 
-function Pill({
-  active,
-  disabled,
-  onClick,
-  children,
-}: {
-  active: boolean;
-  disabled?: boolean;
-  onClick: () => void;
-  children: React.ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      disabled={disabled}
-      onClick={onClick}
-      className={`px-3.5 py-1.5 rounded-full text-sm font-medium transition-all duration-200 ease-out ${
-        active
-          ? "bg-accent text-accent-contrast shadow-sm shadow-accent/30"
-          : "bg-surface-2/50 text-text-dim hover:bg-surface-2 hover:text-text hover:-translate-y-px"
-      } ${disabled ? "opacity-40 cursor-not-allowed" : "cursor-pointer active:scale-95"}`}
-    >
-      {children}
-    </button>
-  );
-}
-
 export default function ModeSwitcher({ settings, onChange, locked }: ModeSwitcherProps) {
   const availableKeyboardModes = KEYBOARD_MODES.filter((m) => m.forLanguage === settings.language);
 
   return (
-    <div className="flex flex-wrap items-center gap-3 text-sm">
-      <div className="flex gap-1.5">
-        {LANGUAGES.map((l) => (
-          <Pill
-            key={l.value}
-            active={settings.language === l.value}
-            disabled={locked}
-            onClick={() =>
-              onChange({
-                language: l.value,
-                keyboardMode: l.value === "english" ? "english" : "avro",
-              })
-            }
-          >
-            {l.label}
-          </Pill>
-        ))}
-      </div>
+    <div className="flex flex-wrap items-center gap-2.5 text-sm">
+      <Segmented
+        groupId="language"
+        options={LANGUAGES}
+        value={settings.language}
+        disabled={locked}
+        onChange={(l) => onChange({ language: l, keyboardMode: l === "english" ? "english" : "avro" })}
+      />
 
-      <div className="w-px h-5 bg-border" />
+      <Segmented
+        groupId="keyboardMode"
+        options={availableKeyboardModes}
+        value={settings.keyboardMode}
+        disabled={locked}
+        onChange={(m) => onChange({ keyboardMode: m })}
+      />
 
-      <div className="flex gap-1.5">
-        {availableKeyboardModes.map((m) => (
-          <Pill
-            key={m.value}
-            active={settings.keyboardMode === m.value}
-            disabled={locked}
-            onClick={() => onChange({ keyboardMode: m.value })}
-          >
-            {m.label}
-          </Pill>
-        ))}
-      </div>
-
-      <div className="w-px h-5 bg-border" />
-
-      <div className="flex gap-1.5">
-        {TEST_MODES.map((m) => (
-          <Pill
-            key={m.value}
-            active={settings.testMode === m.value}
-            disabled={locked}
-            onClick={() => onChange({ testMode: m.value })}
-          >
-            {m.label}
-          </Pill>
-        ))}
-      </div>
+      <Segmented
+        groupId="testMode"
+        options={TEST_MODES}
+        value={settings.testMode}
+        disabled={locked}
+        onChange={(m) => onChange({ testMode: m })}
+      />
 
       {settings.testMode === "time" && (
-        <>
-          <div className="w-px h-5 bg-border" />
-          <div className="flex gap-1.5">
-            {DURATIONS.map((d) => (
-              <Pill key={d} active={settings.duration === d} disabled={locked} onClick={() => onChange({ duration: d })}>
-                {d}s
-              </Pill>
-            ))}
-          </div>
-        </>
+        <Segmented
+          groupId="duration"
+          options={DURATIONS}
+          value={String(settings.duration) as `${Duration}`}
+          disabled={locked}
+          onChange={(d) => onChange({ duration: Number(d) as Duration })}
+        />
       )}
 
       {settings.testMode === "words" && (
-        <>
-          <div className="w-px h-5 bg-border" />
-          <div className="flex gap-1.5">
-            {WORD_COUNTS.map((w) => (
-              <Pill key={w} active={settings.wordCount === w} disabled={locked} onClick={() => onChange({ wordCount: w })}>
-                {w}
-              </Pill>
-            ))}
-          </div>
-        </>
+        <Segmented
+          groupId="wordCount"
+          options={WORD_COUNTS}
+          value={String(settings.wordCount) as `${WordCount}`}
+          disabled={locked}
+          onChange={(w) => onChange({ wordCount: Number(w) as WordCount })}
+        />
       )}
 
       {settings.language === "bangla" && settings.testMode !== "custom" && (
-        <>
-          <div className="w-px h-5 bg-border" />
-          <div className="flex gap-1.5">
-            {CATEGORIES.map((c) => (
-              <Pill key={c.value} active={settings.category === c.value} disabled={locked} onClick={() => onChange({ category: c.value })}>
-                {c.label}
-              </Pill>
-            ))}
-          </div>
-        </>
+        <Segmented
+          groupId="category"
+          options={CATEGORIES}
+          value={settings.category}
+          disabled={locked}
+          onChange={(c) => onChange({ category: c })}
+        />
       )}
 
       {settings.testMode === "custom" && (

@@ -3,7 +3,10 @@
 A fast, Unicode-safe typing test for English and Bangla — Avro Phonetic and
 Bijoy Bayanno keyboard modes — with grapheme-aware comparison, live WPM/CPM/
 accuracy, a composite "Bangla Skill Score," per-user history, streaks, and a
-mistake heatmap. Built with Next.js (App Router) + TypeScript + Tailwind.
+mistake heatmap. Built with Next.js (App Router) + TypeScript + Tailwind,
+[react-icons](https://react-icons.github.io/react-icons/) (Lucide set) for
+iconography, and [Motion](https://motion.dev) for the sliding
+segmented-control pills, icon micro-interactions, and page-entrance stagger.
 
 ## Getting started
 
@@ -91,6 +94,48 @@ press order.
 Bijoy Bayanno mapping; verify against an authoritative Bijoy reference
 before relying on it for punctuation/rare keys in a certification context.
 
+## Caret and scroll window
+
+The caret is not part of the text flow — it's an absolutely-positioned
+overlay (`components/typing/Caret.tsx`) whose `transform` is measured off an
+invisible zero-width marker rendered at the true caret position, so it can
+glide between characters with a CSS transition instead of popping via
+layout reflow. The blink is restarted (not remounted) on every keystroke by
+toggling the CSS animation off/on in place, which is what makes it read as
+solid while typing and only blink once you pause, without ever breaking the
+slide transition mid-motion.
+
+`TypingArea` shows a fixed 3-line window (not a clipped max-height): the
+word-flow content sits in an inner track that translates vertically as the
+caret crosses line boundaries, keeping one line of look-behind context
+visible above the current line — the caret rides along with it since it's
+positioned relative to that same track. Line height is measured from
+computed styles rather than hardcoded, so it stays correct across the
+Bangla and English/mono fonts.
+
+## Sound feedback
+
+`lib/sound.ts` synthesizes short click/error tones with the Web Audio API —
+no audio files to host or license. Gated behind `settings.soundEnabled`
+(off by default, toggled via the speaker icon next to the mode switcher):
+a soft click on a correct keystroke, a distinct low tone when the
+just-typed character doesn't match the target, a quieter click on
+backspace, and a light tick on word commit (space). The `AudioContext` is
+created lazily on first keystroke, which is itself a user gesture — no
+separate "unlock audio" step needed.
+
+## AdSense
+
+`components/ads/AdSlot.tsx` renders either a real `<ins class="adsbygoogle">`
+unit or a neutral "Ad space reserved" placeholder of the same size,
+depending on whether `NEXT_PUBLIC_ADSENSE_CLIENT_ID` is set (copy
+`.env.local.example` to `.env.local` and fill in your publisher ID to go
+live — the loader script in `app/layout.tsx` is gated on the same
+variable). Placements are deliberately restricted to two low-risk spots:
+below the Restart/Share buttons on the finished-test results screen, and
+below the recent-tests table on `/history` — never inside or adjacent to
+the `TypingArea`, and never while a test is running.
+
 ## Performance choices
 
 - Hot-path buffers (roman phonetic buffer, backspace count, mistake map,
@@ -109,10 +154,13 @@ before relying on it for punctuation/rare keys in a certification context.
 **Implemented:** English/Avro/Bijoy input, time/word/practice/custom test
 modes, Bangla category texts (general/office/exam/news/casual), live
 WPM/CPM/accuracy, restart on Esc, copy-paste/context-menu blocking, mode
-locking mid-test, dark/light theme, results screen with Bangla Skill
-Score + rank, shareable result text, localStorage history + personal
+locking mid-test, dark/light theme, a Monkeytype-style sliding caret with a
+fixed 3-line scroll window, synthesized keystroke/error sound feedback
+(toggleable), results screen with a staggered count-up reveal + Bangla
+Skill Score + rank, shareable result text, localStorage history + personal
 bests + daily streak, mistake heatmap, weak-character-biased word
-sampling.
+sampling, and two AdSense placements (results screen, history page) that
+stay inert placeholders until a publisher ID is configured.
 
 **Not implemented (documented, not stubbed silently):** this app currently
 persists everything client-side in `localStorage` — there is no account
