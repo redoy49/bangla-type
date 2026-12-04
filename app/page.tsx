@@ -11,6 +11,7 @@ import ModeSwitcher from "@/components/typing/ModeSwitcher";
 import ResultScreen from "@/components/typing/ResultScreen";
 import KeymapGuide from "@/components/typing/KeymapGuide";
 import LiveKeyboardDeck from "@/components/typing/LiveKeyboardDeck";
+import CaretControl from "@/components/typing/CaretControl";
 import SoundToggle from "@/components/ui/SoundToggle";
 import AdSlot from "@/components/ads/AdSlot";
 import { calculateSkillScore, getSkillLevel } from "@/lib/skillScore";
@@ -25,6 +26,8 @@ import {
 } from "@/lib/storage";
 import type {
   BanglaFont,
+  CaretSpeed,
+  CaretStyle,
   InputPipelineSource,
   TestHistoryEntry,
   TestSettings,
@@ -53,6 +56,8 @@ const DEFAULT_SETTINGS: TestSettings = {
   banglaFont: "noto",
   textSize: "lg",
   ghostCaret: true,
+  caretSpeed: "medium",
+  caretStyle: "line",
 };
 
 export default function HomePage() {
@@ -224,6 +229,8 @@ export default function HomePage() {
             ghostWpm={ghostWpm}
             banglaFont={settings.banglaFont ?? "noto"}
             textSize={settings.textSize ?? "lg"}
+            caretSpeed={settings.caretSpeed ?? "medium"}
+            caretStyle={settings.caretStyle ?? "line"}
             inputRef={test.inputRef}
             onKeyDown={test.handleKeyDown}
             onKeyUp={test.handleKeyUp}
@@ -313,6 +320,17 @@ export default function HomePage() {
                 <option value="lg">L</option>
                 <option value="xl">XL</option>
               </select>
+
+              <CaretControl
+                speed={settings.caretSpeed ?? "medium"}
+                styleMode={settings.caretStyle ?? "line"}
+                onSpeedChange={(caretSpeed: CaretSpeed) =>
+                  setSettings((prev) => ({ ...prev, caretSpeed }))
+                }
+                onStyleChange={(caretStyle: CaretStyle) =>
+                  setSettings((prev) => ({ ...prev, caretStyle }))
+                }
+              />
 
               <button
                 type="button"

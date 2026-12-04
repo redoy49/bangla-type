@@ -1,9 +1,13 @@
 "use client";
 
 import { memo, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { CaretMarker, CaretOverlay } from "@/components/typing/Caret";
+import {
+  CaretMarker,
+  SmoothCaretOverlay,
+  type SmoothCaretHandle,
+} from "@/components/typing/Caret";
 import { compareGraphemes, splitGraphemes, type CharState } from "@/lib/engines/graphemeEngine";
-import type { BanglaFont, TextSize } from "@/lib/types";
+import type { BanglaFont, CaretSpeed, CaretStyle, TextSize } from "@/lib/types";
 
 const STATE_CLASS: Record<CharState, string> = {
   pending: "text-text-faint",
@@ -30,7 +34,7 @@ interface WordProps {
   isCurrent: boolean;
   locale: string;
   markerRef: React.RefObject<HTMLSpanElement | null> | null;
-  ghostCharIndex: number; // -1 if ghost caret is not in this word
+  ghostCharIndex: number;
   ghostRef: React.RefObject<HTMLSpanElement | null> | null;
 }
 
@@ -48,7 +52,7 @@ const Word = memo(function Word({
       <span className="mr-[0.6ch]">
         {ghostCharIndex === 0 && <CaretMarker ref={ghostRef} />}
         {chars.map((c, i) => (
-          <span key={i}>
+          <span key={i} data-char="">
             <span className="text-text-faint">{c}</span>
             {ghostCharIndex === i + 1 && <CaretMarker ref={ghostRef} />}
           </span>
@@ -66,7 +70,7 @@ const Word = memo(function Word({
       {caretIndex === 0 && <CaretMarker ref={markerRef} />}
       {ghostCharIndex === 0 && <CaretMarker ref={ghostRef} />}
       {compared.map((c, i) => (
-        <span key={i}>
+        <span key={i} data-char="">
           <span className={`${STATE_CLASS[c.state]} transition-colors duration-150`}>{c.char}</span>
           {caretIndex === i + 1 && <CaretMarker ref={markerRef} />}
           {ghostCharIndex === i + 1 && <CaretMarker ref={ghostRef} />}
@@ -88,6 +92,8 @@ interface TypingAreaProps {
   ghostWpm?: number | null;
   banglaFont?: BanglaFont;
   textSize?: TextSize;
+  caretSpeed?: CaretSpeed;
+  caretStyle?: CaretStyle;
   inputRef: React.RefObject<HTMLInputElement | null>;
   onKeyDown: (e: React.KeyboardEvent<HTMLInputElement>) => void;
   onKeyUp: (e: React.KeyboardEvent<HTMLInputElement>) => void;
@@ -116,6 +122,21 @@ function computeGhostPosition(
   return { wordIdx: -1, charIdx: -1 };
 }
 
+function measureNextCharWidth(marker: HTMLSpanElement, fallbackHeight: number): number {
+  const spaceFallback = Math.max(10, Math.round(fallbackHeight * 0.44));
+  let nextEl: Element | null = marker.parentElement?.hasAttribute("data-char")
+    ? marker.parentElement.nextElementSibling
+    : marker.nextElementSibling;
+
+  while (nextEl && nextEl.hasAttribute("data-caret-marker")) {
+    nextEl = nextEl.nextElementSibling;
+  }
+
+  if (!nextEl) return spaceFallback;
+  const w = nextEl.getBoundingClientRect().width;
+  return w > 2 ? w : spaceFallback;
+}
+
 export default function TypingArea({
   wordGraphemes,
   typedWords,
@@ -128,6 +149,8 @@ export default function TypingArea({
   ghostWpm,
   banglaFont = "noto",
   textSize = "lg",
+  caretSpeed = "medium",
+  caretStyle = "line",
   inputRef,
   onKeyDown,
   onKeyUp,
@@ -138,9 +161,10 @@ export default function TypingArea({
   const trackRef = useRef<HTMLDivElement>(null);
   const markerRef = useRef<HTMLSpanElement>(null);
   const ghostRef = useRef<HTMLSpanElement>(null);
+  const hintRef = useRef<HTMLSpanElement>(null);
+  const primaryCaretRef = useRef<SmoothCaretHandle>(null);
+  const ghostCaretRef = useRef<SmoothCaretHandle>(null);
 
-  const [caret, setCaret] = useState({ x: 0, y: 0, height: 0, visible: false });
-  const [ghostCaret, setGhostCaret] = useState({ x: 0, y: 0, height: 0, visible: false });
   const [ghostCharTotal, setGhostCharTotal] = useState(0);
   const [lineHeight, setLineHeight] = useState(0);
   const [scrollY, setScrollY] = useState(0);
@@ -151,7 +175,7 @@ export default function TypingArea({
     }
   }, [disabled, inputRef]);
 
-  // Ghost Pacer Caret timer (updates 4x/sec while running)
+  // Smooth Ghost Pacer timer: updates state only when the ghost advances by 1 character
   useEffect(() => {
     if (!running || !ghostWpm || ghostWpm <= 0) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -160,11 +184,15 @@ export default function TypingArea({
     }
     const startedAt = performance.now();
     const charsPerMs = (ghostWpm * 5) / 60000;
-    const id = setInterval(() => {
-      const elapsed = performance.now() - startedAt;
-      setGhostCharTotal(Math.floor(elapsed * charsPerMs));
-    }, 250);
-    return () => clearInterval(id);
+    let rafId = 0;
+
+    const tick = () => {
+      const nextCount = Math.floor((performance.now() - startedAt) * charsPerMs);
+      setGhostCharTotal((prev) => (prev === nextCount ? prev : nextCount));
+      rafId = requestAnimationFrame(tick);
+    };
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
   }, [running, ghostWpm]);
 
   const ghostPos = computeGhostPosition(running, ghostWpm, ghostCharTotal, wordGraphemes);
@@ -179,47 +207,69 @@ export default function TypingArea({
   useLayoutEffect(() => {
     const track = trackRef.current;
     const marker = markerRef.current;
-    if (!track || !marker) {
-      setCaret((prev) => ({ ...prev, visible: false }));
+    if (!track || !marker || disabled) {
+      primaryCaretRef.current?.moveTo({ x: 0, y: 0, width: 2, height: 24, visible: false });
+      ghostCaretRef.current?.moveTo({ x: 0, y: 0, width: 2, height: 24, visible: false });
       return;
     }
+
     const trackRect = track.getBoundingClientRect();
     const markerRect = marker.getBoundingClientRect();
-    const relY = markerRect.top - trackRect.top - track.clientTop;
-    setCaret({
-      x: markerRect.left - trackRect.left - track.clientLeft,
-      y: relY,
+    const x = markerRect.left - trackRect.left - track.clientLeft;
+    const y = markerRect.top - trackRect.top - track.clientTop;
+    const charW = measureNextCharWidth(marker, markerRect.height);
+
+    primaryCaretRef.current?.moveTo({
+      x,
+      y,
+      width: charW,
       height: markerRect.height,
       visible: true,
     });
 
+    if (inputRef.current) {
+      inputRef.current.style.height = `${markerRect.height || 28}px`;
+      inputRef.current.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+    }
+
+    if (hintRef.current) {
+      hintRef.current.style.transform = `translate3d(${x + 4}px, ${Math.max(0, y - 16)}px, 0)`;
+    }
+
     if (lineHeight > 0) {
-      const lineIndex = Math.round(relY / lineHeight);
+      const lineIndex = Math.round(y / lineHeight);
       const linesToScroll = Math.max(0, lineIndex - (VISIBLE_LINES - 2));
-      setScrollY(linesToScroll * lineHeight);
+      const nextScroll = linesToScroll * lineHeight;
+      setScrollY((prev) => (prev === nextScroll ? prev : nextScroll));
     }
 
     const gMarker = ghostRef.current;
     if (gMarker) {
       const gRect = gMarker.getBoundingClientRect();
-      setGhostCaret({
+      ghostCaretRef.current?.moveTo({
         x: gRect.left - trackRect.left - track.clientLeft,
         y: gRect.top - trackRect.top - track.clientTop,
+        width: measureNextCharWidth(gMarker, gRect.height),
         height: gRect.height,
         visible: true,
       });
     } else {
-      setGhostCaret((prev) => ({ ...prev, visible: false }));
+      ghostCaretRef.current?.moveTo({ x: 0, y: 0, width: 2, height: 24, visible: false });
     }
   }, [
     wordGraphemes,
     typedWords,
     currentWordIndex,
     currentTyped,
+    pendingHint,
     ghostPos.wordIdx,
     ghostPos.charIdx,
     locale,
     lineHeight,
+    disabled,
+    caretSpeed,
+    caretStyle,
+    inputRef,
   ]);
 
   return (
@@ -268,39 +318,29 @@ export default function TypingArea({
                 onCopy={(e) => e.preventDefault()}
                 onCut={(e) => e.preventDefault()}
                 className="pointer-events-none absolute top-0 left-0 w-4 opacity-0 outline-none border-0 bg-transparent p-0 m-0"
-                style={{
-                  height: caret.height || 28,
-                  transform: `translate(${caret.x}px, ${caret.y}px)`,
-                }}
               />
 
-              {/* Ghost PB Pacer Caret */}
-              {ghostCaret.visible && !disabled && (
-                <span
-                  aria-hidden
-                  className="pointer-events-none absolute top-0 left-0 w-0.5 rounded-full bg-text-dim/45"
-                  style={{
-                    height: ghostCaret.height,
-                    transform: `translate(${ghostCaret.x}px, ${ghostCaret.y}px)`,
-                    transition: "transform 250ms linear",
-                  }}
-                />
-              )}
-
-              <CaretOverlay
-                x={caret.x}
-                y={caret.y}
-                height={caret.height}
-                visible={caret.visible && !disabled}
+              {/* Ghost PB Pacer Caret (shares smooth kinematics + line-wrap snap) */}
+              <SmoothCaretOverlay
+                ref={ghostCaretRef}
+                speed={caretSpeed}
+                styleMode={caretStyle}
+                variant="ghost"
               />
 
-              {pendingHint && caret.visible && !disabled && (
+              {/* Active Typing Caret */}
+              <SmoothCaretOverlay
+                ref={primaryCaretRef}
+                speed={caretSpeed}
+                styleMode={caretStyle}
+                variant="primary"
+              />
+
+              {pendingHint && !disabled && (
                 <span
+                  ref={hintRef}
                   aria-hidden
                   className="pointer-events-none absolute top-0 left-0 text-accent/90 text-sm font-semibold px-1 rounded bg-accent/15 border border-accent/30"
-                  style={{
-                    transform: `translate(${caret.x + 4}px, ${Math.max(0, caret.y - 16)}px)`,
-                  }}
                 >
                   ◌{pendingHint}
                 </span>

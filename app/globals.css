@@ -266,6 +266,98 @@ body {
   }
 }
 
+/* Smooth Caret modes & zero-reflow idle-only blink */
+.caret-idle-blink {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: caret-blink 1.05s ease-in-out infinite;
+  }
+}
+
+.caret-glide-off {
+  transition: none;
+}
+
+.caret-glide-fast {
+  transition: opacity 90ms ease-out;
+  @media (prefers-reduced-motion: no-preference) {
+    transition: transform 45ms linear, width 45ms linear, opacity 90ms ease-out;
+  }
+}
+
+.caret-glide-medium {
+  transition: opacity 100ms ease-out;
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      transform 78ms cubic-bezier(0.22, 1, 0.36, 1),
+      width 78ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 100ms ease-out;
+  }
+}
+
+.caret-glide-slow {
+  transition: opacity 120ms ease-out;
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      transform 125ms cubic-bezier(0.16, 1, 0.3, 1),
+      width 125ms cubic-bezier(0.16, 1, 0.3, 1),
+      opacity 120ms ease-out;
+  }
+}
+
+.caret-glide-spring {
+  transition: opacity 90ms ease-out;
+}
+
+/* Anchored viewport-aware popover (progressive enhancement) */
+[popover].mwg-anchored-popover {
+  opacity: 0;
+  transform: translateY(4px) scale(0.98);
+  transition:
+    opacity 160ms ease-out,
+    transform 220ms ease-out,
+    display 160ms,
+    overlay 160ms;
+  transition-behavior: allow-discrete;
+  @media (prefers-reduced-motion: no-preference) {
+    transition-timing-function:
+      ease-out,
+      linear(0, 0.016 1.2%, 0.14 4%, 0.56 10%, 1.04 20%, 1.08 26%, 1.02 38%, 0.99 58%, 1),
+      linear,
+      linear;
+  }
+}
+
+[popover].mwg-anchored-popover:is(:popover-open, .\:popover-open) {
+  display: block;
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+@starting-style {
+  [popover].mwg-anchored-popover:is(:popover-open, .\:popover-open) {
+    opacity: 0;
+    transform: translateY(4px) scale(0.98);
+  }
+}
+
+@supports (position-area: block-start) {
+  [popover].mwg-anchored-popover {
+    inset: auto;
+    margin: 0;
+    margin-block-end: 8px;
+    position-area: block-start span-inline-end;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+  }
+}
+
+@supports not (position-area: block-start) {
+  [popover].mwg-anchored-popover {
+    position: fixed;
+    inset: auto 1.5rem 1.5rem auto;
+    margin: 0;
+  }
+}
+
 @keyframes slide-reveal {
   from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: translateY(0); }
