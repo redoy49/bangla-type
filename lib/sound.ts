@@ -18,14 +18,10 @@ let spriteBuffer: AudioBuffer | null = null;
 let spriteConfig: SoundConfig | null = null;
 let loadingPromise: Promise<void> | null = null;
 let masterVolume = 0.75;
-let muteError = false;
 
-export function setSoundOptions(opts: { volume?: number; muteError?: boolean }): void {
+export function setSoundOptions(opts: { volume?: number }): void {
   if (typeof opts.volume === "number") {
     masterVolume = Math.max(0, Math.min(1, opts.volume));
-  }
-  if (typeof opts.muteError === "boolean") {
-    muteError = opts.muteError;
   }
 }
 
@@ -168,10 +164,6 @@ export function playWordCommit(): void {
 }
 
 export function playErrorTone(): void {
-  if (muteError) {
-    playKeyClick();
-    return;
-  }
   runWithReadyContext((ctx) => {
     const now = ctx.currentTime;
     const osc = ctx.createOscillator();

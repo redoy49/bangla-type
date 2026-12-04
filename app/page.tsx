@@ -50,7 +50,6 @@ const DEFAULT_SETTINGS: TestSettings = {
   customText: "",
   soundEnabled: true,
   soundVolume: 0.75,
-  muteErrorTone: false,
   textSize: "lg",
   ghostCaret: true,
   caretStyle: "line",
@@ -79,10 +78,9 @@ export default function HomePage() {
   useEffect(() => {
     setSoundOptions({
       volume: settings.soundVolume ?? 0.75,
-      muteError: settings.muteErrorTone ?? false,
     });
     if (settings.soundEnabled) preloadSoundPack();
-  }, [settings.soundEnabled, settings.soundVolume, settings.muteErrorTone]);
+  }, [settings.soundEnabled, settings.soundVolume]);
 
   const ghostWpm =
     hydrated && settings.ghostCaret !== false
@@ -187,14 +185,10 @@ export default function HomePage() {
           <SoundToggle
             enabled={settings.soundEnabled}
             volume={settings.soundVolume ?? 0.75}
-            muteErrorTone={settings.muteErrorTone ?? false}
             onToggle={() =>
               setSettings((prev) => ({ ...prev, soundEnabled: !prev.soundEnabled }))
             }
             onVolumeChange={(v) => setSettings((prev) => ({ ...prev, soundVolume: v }))}
-            onToggleErrorTone={() =>
-              setSettings((prev) => ({ ...prev, muteErrorTone: !prev.muteErrorTone }))
-            }
           />
         </div>
       </motion.div>

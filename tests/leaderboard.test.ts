@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { issueSessionToken, verifyAndScoreSubmission, verifySessionToken } from "../lib/leaderboard/anticheat";
+import { queryLeaderboard } from "../lib/leaderboard/store";
 import { generateDailyWords, generatePassageWords } from "../lib/wordGenerator";
 import { createRaceRoom, getRaceRoom, updateRacePlayer } from "../lib/race/rooms";
 
@@ -155,5 +156,16 @@ describe("Daily seeded generator & 1v1 race rooms", () => {
     });
     expect(updated?.players["p1"]?.wpm).toBe(54);
     expect(getRaceRoom(room.id)?.players["p1"]?.nickname).toBe("Redoy");
+  });
+
+  it("seeds 10 Bangladeshi dummy typists on default Bijoy 30s and populates Daily & Avro boards", () => {
+    const bijoy30 = queryLeaderboard({ language: "bangla", keyboardMode: "bijoy", duration: 30, scope: "all" });
+    const avro30 = queryLeaderboard({ language: "bangla", keyboardMode: "avro", duration: 30, scope: "all" });
+    const daily = queryLeaderboard({ scope: "daily" });
+
+    expect(bijoy30.length).toBeGreaterThanOrEqual(10);
+    expect(avro30.length).toBeGreaterThanOrEqual(8);
+    expect(daily.length).toBeGreaterThanOrEqual(8);
+    expect(bijoy30[0].wpm).toBeGreaterThanOrEqual(bijoy30[1].wpm);
   });
 });

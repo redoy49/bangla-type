@@ -1,128 +1,74 @@
 "use client";
 
-import { useEffect, useId } from "react";
-import { LuSlidersHorizontal, LuVolume2, LuVolumeX } from "react-icons/lu";
-import { unlockSoundEngine } from "@/lib/sound";
+import { LuVolume2, LuVolumeX } from "react-icons/lu";
+import { setSoundOptions, unlockSoundEngine } from "@/lib/sound";
 
 interface SoundToggleProps {
   enabled: boolean;
   volume: number;
-  muteErrorTone: boolean;
   onToggle: () => void;
   onVolumeChange: (v: number) => void;
-  onToggleErrorTone: () => void;
 }
 
 export default function SoundToggle({
   enabled,
   volume,
-  muteErrorTone,
   onToggle,
   onVolumeChange,
-  onToggleErrorTone,
 }: SoundToggleProps) {
-  const popoverId = useId();
+  const effectiveVolume = enabled ? volume : 0;
 
-  // Feature-detect Popover and Invoker Commands API before loading polyfills
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    if (!Object.hasOwn(HTMLElement.prototype, "popover")) {
-      void import("@oddbird/popover-polyfill");
-    }
-    if (!("commandForElement" in HTMLButtonElement.prototype)) {
-      void import("invokers-polyfill");
-    }
-  }, []);
-
-  function handleMasterToggle() {
-    const nextEnabled = !enabled;
-    if (nextEnabled) {
+  function handleMuteToggle() {
+    if (!enabled) {
+      if (volume === 0) onVolumeChange(0.75);
+      setSoundOptions({ volume: volume === 0 ? 0.75 : volume });
       unlockSoundEngine(true);
     }
     onToggle();
   }
 
   return (
-    <div className="relative flex items-center gap-1">
+    <div className="h-9 flex items-center gap-2 px-2 rounded-full bg-surface-2/70 border border-border/70 shrink-0">
       <button
         type="button"
-        onClick={handleMasterToggle}
-        title={enabled ? "Keystroke sound ON (click to mute)" : "Keystroke sound OFF (click to enable)"}
-        aria-label={enabled ? "Mute keystroke sound" : "Enable keystroke sound"}
-        aria-pressed={enabled}
-        className={`w-9 h-9 flex items-center justify-center rounded-full border transition-colors duration-150 cursor-pointer ${
-          enabled
-            ? "border-accent/35 bg-accent/15 text-accent hover:bg-accent/25"
-            : "border-transparent bg-surface-2/70 text-text-dim hover:bg-surface-2 hover:text-accent"
+        onClick={handleMuteToggle}
+        title={enabled && volume > 0 ? "Mute keyboard sound" : "Unmute keyboard sound"}
+        aria-label={enabled && volume > 0 ? "Mute keyboard sound" : "Enable keyboard sound"}
+        aria-pressed={enabled && volume > 0}
+        className={`w-6 h-6 flex items-center justify-center rounded-full transition-colors duration-150 cursor-pointer ${
+          enabled && volume > 0
+            ? "bg-accent/15 text-accent hover:bg-accent/25"
+            : "text-text-dim hover:text-accent"
         }`}
       >
-        {enabled ? <LuVolume2 size={16} /> : <LuVolumeX size={16} />}
+        {enabled && volume > 0 ? <LuVolume2 size={14} /> : <LuVolumeX size={14} />}
       </button>
 
-      <button
-        type="button"
-        aria-label="Audio settings"
-        title="Audio settings"
-        {...({ commandfor: popoverId, command: "toggle-popover" } as Record<string, string>)}
-        className="w-7 h-7 flex items-center justify-center rounded-full text-text-faint hover:bg-surface-2 hover:text-text transition-colors duration-150 cursor-pointer"
-      >
-        <LuSlidersHorizontal size={13} />
-      </button>
+      <input
+        type="range"
+        min={0}
+        max={1}
+        step={0.05}
+        value={effectiveVolume}
+        aria-label="Keyboard sound volume"
+        title={`Volume: ${Math.round(effectiveVolume * 100)}%`}
+        onChange={(e) => {
+          const nextVol = Number(e.target.value);
+          setSoundOptions({ volume: nextVol });
+          onVolumeChange(nextVol);
+          if (nextVol > 0 && !enabled) {
+            unlockSoundEngine(true);
+            onToggle();
+          } else if (nextVol === 0 && enabled) {
+            onToggle();
+          }
+        }}
+        className="w-16 sm:w-20 h-1 accent-[var(--accent)] cursor-pointer"
+      />
 
-      <div
-        id={popoverId}
-        {...({ popover: "auto" } as Record<string, string>)}
-        className="mwg-popover fixed top-20 right-6 z-50 w-60 rounded-xl border border-border bg-surface p-4 shadow-xl shadow-black/40 text-xs text-text"
-      >
-        <div className="flex flex-col gap-3">
-          <div className="flex items-center justify-between">
-            <span className="font-mono uppercase tracking-wider text-text-faint text-[11px]">
-              Audio Controls
-            </span>
-            <span className="font-mono text-accent">{enabled ? `${Math.round(volume * 100)}%` : "Muted"}</span>
-          </div>
-
-          <label className="flex items-center justify-between gap-2 cursor-pointer">
-            <span className="text-text-dim">Keystroke sound</span>
-            <input
-              type="checkbox"
-              checked={enabled}
-              onChange={handleMasterToggle}
-              className="accent-[var(--accent)] cursor-pointer"
-            />
-          </label>
-
-          <label className="flex flex-col gap-1.5 pt-1 border-t border-border">
-            <span className="text-text-dim">Keystroke volume</span>
-            <input
-              type="range"
-              min={0}
-              max={1}
-              step={0.05}
-              value={volume}
-              onChange={(e) => {
-                const nextVol = Number(e.target.value);
-                onVolumeChange(nextVol);
-                if (!enabled && nextVol > 0) {
-                  unlockSoundEngine(true);
-                  onToggle();
-                }
-              }}
-              className="w-full accent-[var(--accent)] cursor-pointer"
-            />
-          </label>
-
-          <label className="flex items-center justify-between gap-2 pt-1 border-t border-border cursor-pointer">
-            <span className="text-text-dim">Error thunk sound</span>
-            <input
-              type="checkbox"
-              checked={!muteErrorTone}
-              onChange={onToggleErrorTone}
-              className="accent-[var(--accent)] cursor-pointer"
-            />
-          </label>
-        </div>
-      </div>
+      <span className="font-mono text-[11px] text-text-dim tabular-nums w-8 text-right pr-1 select-none">
+        {Math.round(effectiveVolume * 100)}%
+      </span>
     </div>
   );
 }

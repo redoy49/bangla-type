@@ -146,32 +146,6 @@ body {
   }
 }
 
-.mwg-popover {
-  margin: 0;
-  inset: auto;
-  opacity: 0;
-  transform: translateY(-4px);
-  transition:
-    opacity 160ms ease-out,
-    transform 160ms cubic-bezier(0.16, 1, 0.3, 1),
-    display 160ms,
-    overlay 160ms;
-  transition-behavior: allow-discrete;
-}
-
-.mwg-popover:is(:popover-open, .\:popover-open) {
-  display: block;
-  opacity: 1;
-  transform: translateY(0);
-}
-
-@starting-style {
-  .mwg-popover:is(:popover-open, .\:popover-open) {
-    opacity: 0;
-    transform: translateY(-4px);
-  }
-}
-
 .mwg-dialog {
   opacity: 0;
   transform: translateY(8px);

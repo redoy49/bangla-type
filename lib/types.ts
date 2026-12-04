@@ -25,7 +25,6 @@ export interface TestSettings {
   customText: string;
   soundEnabled: boolean;
   soundVolume?: number;
-  muteErrorTone?: boolean;
   examMode?: boolean;
   textSize?: TextSize;
   ghostCaret?: boolean;
