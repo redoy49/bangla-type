@@ -2,49 +2,18 @@
  * Avro Phonetic Transliteration Engine
  *
  * Converts a buffer of Roman (English) keystrokes into Bangla Unicode text
- * using phonetic rules, the same core idea as OmicroLab Avro Keyboard.
+ * using OmicroLab Avro Phonetic rules.
  *
  * DESIGN
  * ------
- * The engine never mutates Bangla output directly. Instead it keeps the
- * *Roman* keystroke buffer as the single source of truth for the word
- * currently being typed, and re-transliterates that buffer from scratch on
- * every keystroke (including backspace). This makes backspace-in-the-middle
- * of a phonetic sequence trivial and always correct — there is no separate
- * "undo transliteration" logic to get wrong.
- *
- *   keydown -> buffer.push(char) -> transliterate(buffer) -> render
- *   backspace -> buffer.pop() -> transliterate(buffer) -> render
- *
- * A word boundary (space / enter / punctuation) commits the current
- * transliterated output and resets the buffer for the next word.
- *
- * ALGORITHM
- * ---------
- * 1. Tokenize the Roman buffer greedily, longest-match-first, against a
- *    phonetic pattern table (vowels, consonants, and special conjunct
- *    shortcuts like "ksh" -> ক্ষ, "gg"/"jn" -> জ্ঞ).
- * 2. Walk the resulting tokens and assemble Bangla text:
- *    - Two consecutive consonants with no vowel between them are joined
- *      automatically with hasanta (্) to form a juktoborno (e.g. k + t ->
- *      ক্‌ + ত -> ক্ত), exactly like real Avro's "auto-jukto" behavior.
- *    - A vowel immediately after a consonant becomes a dependent kar sign
- *      (ি, ী, ু, ...) attached to that consonant, instead of an independent
- *      vowel letter.
- *    - "o" after a consonant is the inherent vowel and produces no visible
- *      kar (e.g. "kOr" -> ক + র -> spoken "kor" is written কর, no vowel sign
- *      needed since অ is inherent).
- *    - A vowel at the start of a word, or immediately after another vowel,
- *      is rendered as an independent vowel letter (অ আ ই ঈ ...).
- *
- * This is a faithful, extensible subset of Avro's rule set covering the
- * common cases described in the spec (kh, ng, aa, jukto via consonant+
- * consonant). It is not a byte-for-byte port of OmicroLab's closed rule
- * engine; new patterns can be added to PATTERNS without touching the
- * assembly logic below.
+ * The Roman keystroke buffer is the single source of truth for the word
+ * currently being typed; every keystroke (including Backspace) re-transliterates
+ * from scratch.
  */
 
-export type AvroTokenType = "vowel" | "consonant" | "modifier" | "punct";
+import { normalizeText } from "@/lib/engines/graphemeEngine";
+
+export type AvroTokenType = "vowel" | "consonant" | "modifier" | "punct" | "phala_w" | "phala_y";
 
 export interface AvroToken {
   type: AvroTokenType;
@@ -52,20 +21,17 @@ export interface AvroToken {
   independent?: string;
   /** Dependent kar form (after a consonant), if a vowel. "" = inherent (no visible sign). */
   kar?: string;
-  /** Bangla glyph, if a consonant or modifier. */
+  /** Bangla glyph, if a consonant, modifier, or punct. */
   glyph?: string;
-  /** Original matched Roman text, for fallback rendering. */
+  /** Original matched Roman text. */
   raw: string;
 }
 
-// Ordered by descending pattern length so longer matches always win
-// ("kh" is checked before "k", "rri" before "r", etc). Within equal length,
-// declaration order is the tie-break.
 const VOWELS: Array<[string, { independent: string; kar: string }]> = [
   ["OU", { independent: "ঔ", kar: "ৌ" }],
   ["OI", { independent: "ঐ", kar: "ৈ" }],
   ["rri", { independent: "ঋ", kar: "ৃ" }],
-  ["oo", { independent: "ঊ", kar: "ূ" }],
+  ["oo", { independent: "উ", kar: "ু" }],
   ["ee", { independent: "ঈ", kar: "ী" }],
   ["aa", { independent: "আ", kar: "া" }],
   ["ou", { independent: "ঔ", kar: "ৌ" }],
@@ -76,6 +42,7 @@ const VOWELS: Array<[string, { independent: string; kar: string }]> = [
   ["I", { independent: "ঈ", kar: "ী" }],
   ["U", { independent: "ঊ", kar: "ূ" }],
   ["A", { independent: "আ", kar: "া" }],
+  ["E", { independent: "এ", kar: "ে" }],
   ["a", { independent: "আ", kar: "া" }],
   ["i", { independent: "ই", kar: "ি" }],
   ["u", { independent: "উ", kar: "ু" }],
@@ -83,23 +50,28 @@ const VOWELS: Array<[string, { independent: string; kar: string }]> = [
   ["o", { independent: "অ", kar: "" }],
 ];
 
-// Special multi-letter conjunct shortcuts, checked before the generic
-// consonant-cluster auto-jukto logic. These map directly to a pre-built
-// jukto glyph string (already containing hasanta).
 const CONJUNCT_SHORTCUTS: Array<[string, string]> = [
   ["kkh", "ক্ষ"],
   ["ksh", "ক্ষ"],
+  ["kSh", "ক্ষ"],
+  ["kx", "ক্ষ"],
+  ["nggh", "ঙ্ঘ"],
+  ["ngg", "ঙ্গ"],
   ["gg", "জ্ঞ"],
   ["gy", "জ্ঞ"],
   ["jn", "জ্ঞ"],
+  ["jNG", "জ্ঞ"],
   ["shr", "শ্র"],
   ["ntr", "ন্ত্র"],
   ["ndr", "ন্দ্র"],
   ["ttw", "ত্ত্ব"],
+  ["rZ", "\u09B0\u200D\u09CD\u09AF"], // র‍্য (ZWJ)
+  ["t``", "ৎ"],
+  ["T``", "ৎ"],
 ];
 
 const CONSONANTS: Array<[string, string]> = [
-  // digraphs first (longest match)
+  ["chh", "ছ"],
   ["kh", "খ"],
   ["gh", "ঘ"],
   ["ch", "ছ"],
@@ -111,7 +83,6 @@ const CONSONANTS: Array<[string, string]> = [
   ["ph", "ফ"],
   ["bh", "ভ"],
   ["Rh", "ঢ়"],
-  ["ng", "ঙ"],
   ["Ng", "ঙ"],
   ["NG", "ঞ"],
   ["sh", "শ"],
@@ -121,8 +92,9 @@ const CONSONANTS: Array<[string, string]> = [
   ["D", "ড"],
   ["N", "ণ"],
   ["R", "ড়"],
-  ["y", "য়"],
-  ["Y", "য"],
+  ["Y", "য়"],
+  ["S", "শ"],
+  ["C", "চ"],
   ["k", "ক"],
   ["g", "গ"],
   ["c", "চ"],
@@ -140,23 +112,37 @@ const CONSONANTS: Array<[string, string]> = [
   ["l", "ল"],
   ["s", "স"],
   ["h", "হ"],
-  ["w", "ও"],
   ["x", "ক্স"],
   ["q", "ক"],
 ];
 
 const MODIFIERS: Array<[string, string]> = [
+  ["ng", "ং"], // anusvara (bangla -> বাংলা, rong -> রং)
   [":", "ঃ"], // visarga
-  ["^", "ং"], // anusvara / chandrabindu-ish shortcut
-  ["`", ""], // explicit hasanta suppressor (renders nothing, breaks a jukto)
+  ["^", "ঁ"], // chandrabindu (ca^d -> চাঁদ)
+  ["$", "৳"], // taka sign
+  [",,", "\u09CD"], // explicit visible hasanta
+  ["`", ""], // explicit suppressor / boundary
 ];
 
-// Digits and common punctuation pass through untouched.
-const PASSTHROUGH = /[0-9\s.,!?;'"()\-/]/;
+const BANGLA_DIGITS: Record<string, string> = {
+  "0": "০",
+  "1": "১",
+  "2": "২",
+  "3": "৩",
+  "4": "৪",
+  "5": "৫",
+  "6": "৬",
+  "7": "৭",
+  "8": "৮",
+  "9": "৯",
+};
+
+const PASSTHROUGH = /[\s,!?;'"()\-/]/;
 
 interface Matcher {
   pattern: string;
-  consume: (rest: string) => AvroToken;
+  consume: (raw: string) => AvroToken;
 }
 
 function buildMatchers(): Matcher[] {
@@ -192,13 +178,12 @@ function buildMatchers(): Matcher[] {
     });
   }
 
-  // Longest pattern first = greedy longest match.
   matchers.sort((a, b) => b.pattern.length - a.pattern.length);
   return matchers;
 }
 
 const MATCHERS = buildMatchers();
-const HASANTA = "্";
+const HASANTA = "\u09CD";
 
 /** Tokenizes a raw Roman buffer into AvroTokens via greedy longest match. */
 export function tokenizeAvroBuffer(buffer: string): AvroToken[] {
@@ -206,9 +191,75 @@ export function tokenizeAvroBuffer(buffer: string): AvroToken[] {
   let i = 0;
 
   outer: while (i < buffer.length) {
-    if (PASSTHROUGH.test(buffer[i])) {
-      tokens.push({ type: "punct", raw: buffer[i], glyph: buffer[i] });
+    const ch = buffer[i];
+
+    // Digits -> Bangla digits (০-৯)
+    if (ch in BANGLA_DIGITS) {
+      tokens.push({ type: "punct", raw: ch, glyph: BANGLA_DIGITS[ch] });
       i++;
+      continue;
+    }
+
+    // Period -> decimal point between digits, otherwise dari (।)
+    if (ch === ".") {
+      const prevIsDigit = i > 0 && /[0-9]/.test(buffer[i - 1]);
+      const nextIsDigit = i + 1 < buffer.length && /[0-9]/.test(buffer[i + 1]);
+      tokens.push({
+        type: "punct",
+        raw: ".",
+        glyph: prevIsDigit && nextIsDigit ? "." : "।",
+      });
+      i++;
+      continue;
+    }
+
+    // Colon between digits stays ':' (e.g. 9:45), otherwise visarga
+    if (ch === ":") {
+      const prevIsDigit = i > 0 && /[0-9]/.test(buffer[i - 1]);
+      const nextIsDigit = i + 1 < buffer.length && /[0-9]/.test(buffer[i + 1]);
+      if (prevIsDigit && nextIsDigit) {
+        tokens.push({ type: "punct", raw: ":", glyph: ":" });
+        i++;
+        continue;
+      }
+    }
+
+    if (PASSTHROUGH.test(ch)) {
+      tokens.push({ type: "punct", raw: ch, glyph: ch });
+      i++;
+      continue;
+    }
+
+    // Context-sensitive `w` (b-phala after consonant, 'ও' otherwise)
+    if (ch === "w") {
+      tokens.push({ type: "phala_w", raw: "w" });
+      i++;
+      continue;
+    }
+
+    // Context-sensitive `y` (ya-phala after consonant, 'য়' otherwise)
+    if (ch === "y") {
+      tokens.push({ type: "phala_y", raw: "y" });
+      i++;
+      continue;
+    }
+
+    // Context-sensitive `Z` (ya-phala after consonant, 'য' otherwise)
+    if (ch === "Z") {
+      tokens.push({ type: "phala_y", raw: "Z", glyph: "য" });
+      i++;
+      continue;
+    }
+
+    // Reph: `rr` followed by a consonant (not `rri` vowel) -> single `র` that auto-juktos
+    if (
+      buffer.startsWith("rr", i) &&
+      !buffer.startsWith("rri", i) &&
+      i + 2 < buffer.length &&
+      /[bcdfghjklmnpqrstvwxyzBCDFGHJKLMNPQRSTVWXYZ]/.test(buffer[i + 2])
+    ) {
+      tokens.push({ type: "consonant", glyph: "র", raw: "rr" });
+      i += 2;
       continue;
     }
 
@@ -221,15 +272,14 @@ export function tokenizeAvroBuffer(buffer: string): AvroToken[] {
       }
     }
 
-    // Unrecognized character: pass it through as-is (keeps typing unblocked).
-    tokens.push({ type: "punct", raw: buffer[i], glyph: buffer[i] });
+    tokens.push({ type: "punct", raw: ch, glyph: ch });
     i++;
   }
 
   return tokens;
 }
 
-/** Assembles Bangla Unicode text from a token stream (auto-jukto + kar logic). */
+/** Assembles Bangla Unicode text from a token stream (auto-jukto + kar + phala logic). */
 export function assembleAvroTokens(tokens: AvroToken[]): string {
   let out = "";
   let prevType: AvroTokenType | null = null;
@@ -246,7 +296,11 @@ export function assembleAvroTokens(tokens: AvroToken[]): string {
 
     if (token.type === "modifier") {
       if (token.raw === "`") {
-        // explicit suppressor: consumes silently, resets jukto chaining
+        prevType = null;
+        continue;
+      }
+      if (token.raw === ",,") {
+        out += HASANTA + "\u200C";
         prevType = null;
         continue;
       }
@@ -255,12 +309,41 @@ export function assembleAvroTokens(tokens: AvroToken[]): string {
       continue;
     }
 
+    if (token.type === "phala_w") {
+      if (prevType === "consonant") {
+        // ব-ফলা after consonant (e.g. swadhin -> স্বাধীন, bishwo -> বিশ্ব)
+        out += "ব";
+        const followedByConsonant =
+          next?.type === "consonant" || next?.type === "phala_w" || next?.type === "phala_y";
+        if (followedByConsonant) out += HASANTA;
+        prevType = "consonant";
+      } else {
+        out += "ও";
+        prevType = "vowel";
+      }
+      continue;
+    }
+
+    if (token.type === "phala_y") {
+      if (prevType === "consonant") {
+        // য-ফলা after consonant (e.g. bybohar -> ব্যবহার, bidyaloy -> বিদ্যালয়)
+        out += "য";
+        const followedByConsonant =
+          next?.type === "consonant" || next?.type === "phala_w" || next?.type === "phala_y";
+        if (followedByConsonant) out += HASANTA;
+        prevType = "consonant";
+      } else {
+        out += token.glyph ?? "য়";
+        prevType = "consonant";
+      }
+      continue;
+    }
+
     if (token.type === "consonant") {
       out += token.glyph;
-      const followedByConsonant = next?.type === "consonant";
+      const followedByConsonant =
+        next?.type === "consonant" || next?.type === "phala_w" || next?.type === "phala_y";
       if (followedByConsonant) {
-        // auto-jukto: chain into the next consonant with hasanta, no
-        // inherent vowel is written for this consonant.
         out += HASANTA;
       }
       prevType = "consonant";
@@ -269,10 +352,8 @@ export function assembleAvroTokens(tokens: AvroToken[]): string {
 
     if (token.type === "vowel") {
       if (prevType === "consonant") {
-        // dependent kar form attached to the consonant just written
         out += token.kar;
       } else {
-        // word-initial or after another vowel: independent letter
         out += token.independent;
       }
       prevType = "vowel";
@@ -280,7 +361,7 @@ export function assembleAvroTokens(tokens: AvroToken[]): string {
     }
   }
 
-  return out;
+  return normalizeText(out);
 }
 
 /** Convenience: Roman buffer -> Bangla Unicode string in one call. */

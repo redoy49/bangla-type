@@ -2,11 +2,13 @@
 
 import { useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
+import { LuKeyboard } from "react-icons/lu";
 import { useTypingTest } from "@/hooks/useTypingTest";
 import TypingArea from "@/components/typing/TypingArea";
 import StatsPanel from "@/components/typing/StatsPanel";
 import ModeSwitcher from "@/components/typing/ModeSwitcher";
 import ResultScreen from "@/components/typing/ResultScreen";
+import KeymapGuide from "@/components/typing/KeymapGuide";
 import SoundToggle from "@/components/ui/SoundToggle";
 import AdSlot from "@/components/ads/AdSlot";
 import { calculateSkillScore, getSkillLevel } from "@/lib/skillScore";
@@ -18,7 +20,15 @@ import {
   saveHistoryEntry,
   saveSettings,
 } from "@/lib/storage";
-import type { TestHistoryEntry, TestSettings } from "@/lib/types";
+import type { InputPipelineSource, TestHistoryEntry, TestSettings } from "@/lib/types";
+
+const PIPELINE_LABEL: Record<InputPipelineSource, string> = {
+  english: "English QWERTY",
+  "built-in-avro": "Avro Phonetic (Built-in)",
+  "built-in-bijoy": "Bijoy Bayanno (Built-in)",
+  "external-bijoy-classic": "External Bijoy Classic (ANSI → Unicode)",
+  "external-unicode": "External Unicode / OS IME",
+};
 
 const DEFAULT_SETTINGS: TestSettings = {
   language: "english",
@@ -35,6 +45,7 @@ export default function HomePage() {
   const [settings, setSettings] = useState<TestSettings>(DEFAULT_SETTINGS);
   const [hydrated, setHydrated] = useState(false);
   const [isPersonalBest, setIsPersonalBest] = useState(false);
+  const [showKeymap, setShowKeymap] = useState(false);
   const savedResultRef = useRef<number | null>(null); // guards against double-saving one result
 
   useEffect(() => {
@@ -105,32 +116,34 @@ export default function HomePage() {
   const locked = test.status === "running";
 
   return (
-    <div className="flex-1 flex flex-col max-w-4xl w-full mx-auto px-6 py-10 gap-6">
+    <div className="flex-1 flex flex-col max-w-5xl w-full mx-auto px-6 py-8 gap-6">
       <motion.div
-        initial={{ opacity: 0, y: 8 }}
+        initial={{ opacity: 0, y: 6 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.35, ease: "easeOut" }}
-        className="flex items-start justify-between gap-3"
+        transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+        className={`tray-recessed transition-opacity duration-200 ${locked ? "opacity-35 hover:opacity-80" : "opacity-100"}`}
       >
-        <div className="flex-1">
-          <ModeSwitcher
-            settings={settings}
-            onChange={(next) => setSettings((prev) => ({ ...prev, ...next }))}
-            locked={locked}
+        <div className="border-gradient-1px rounded-[11px] bg-surface px-3.5 py-2.5 flex items-start justify-between gap-3">
+          <div className="flex-1">
+            <ModeSwitcher
+              settings={settings}
+              onChange={(next) => setSettings((prev) => ({ ...prev, ...next }))}
+              locked={locked}
+            />
+          </div>
+          <SoundToggle
+            enabled={settings.soundEnabled}
+            onToggle={() => setSettings((prev) => ({ ...prev, soundEnabled: !prev.soundEnabled }))}
           />
         </div>
-        <SoundToggle
-          enabled={settings.soundEnabled}
-          onToggle={() => setSettings((prev) => ({ ...prev, soundEnabled: !prev.soundEnabled }))}
-        />
       </motion.div>
 
       {test.status !== "finished" ? (
         <motion.div
-          initial={{ opacity: 0, y: 8 }}
+          initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.35, delay: 0.08, ease: "easeOut" }}
-          className="flex flex-col gap-4 mt-4"
+          transition={{ duration: 0.24, delay: 0.06, ease: [0.16, 1, 0.3, 1] }}
+          className="flex flex-col gap-4 mt-2"
         >
           <StatsPanel stats={test.liveStats} settings={settings} running={test.status === "running"} />
           <TypingArea
@@ -138,17 +151,65 @@ export default function HomePage() {
             typedWords={test.typedWords}
             currentWordIndex={test.currentWordIndex}
             currentTyped={test.currentTyped}
+            pendingHint={test.pendingHint}
             locale={test.locale}
             disabled={false}
+            inputRef={test.inputRef}
             onKeyDown={test.handleKeyDown}
+            onKeyUp={test.handleKeyUp}
+            onInput={test.handleInput}
+            onCompositionStart={test.handleCompositionStart}
+            onCompositionEnd={test.handleCompositionEnd}
           />
-          <p className="text-text-faint text-xs">
-            {settings.language === "bangla"
-              ? settings.keyboardMode === "avro"
-                ? "Type in English letters — Avro converts phonetically as you go (e.g. \"kobita\" → কবিতা)."
-                : "Bijoy Bayanno layout active — type using standard Bijoy key positions."
-              : "Start typing to begin. Press Esc to restart."}
-          </p>
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-text-faint">
+            <div className="flex flex-wrap items-center gap-2">
+              {settings.language === "bangla" ? (
+                <>
+                  <span className="px-2 py-0.5 rounded-md bg-surface-2/70 border border-border text-text-dim">
+                    {PIPELINE_LABEL[test.detectedPipeline]}
+                  </span>
+                  {settings.keyboardMode === "avro" && test.romanBuffer && (
+                    <span className="font-mono text-accent">
+                      {test.romanBuffer} → {test.currentTyped || "…"}
+                    </span>
+                  )}
+                  {settings.keyboardMode === "bijoy" && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        test.setPipelineOverride(
+                          test.detectedPipeline === "external-bijoy-classic"
+                            ? "built-in-bijoy"
+                            : "external-bijoy-classic"
+                        )
+                      }
+                      className="underline decoration-dotted hover:text-text transition-colors cursor-pointer"
+                    >
+                      {test.detectedPipeline === "external-bijoy-classic"
+                        ? "Switch to Built-in Bijoy"
+                        : "Using Bijoy Classic software?"}
+                    </button>
+                  )}
+                </>
+              ) : (
+                <span>Start typing to begin. Press Esc to restart.</span>
+              )}
+            </div>
+
+            {settings.language === "bangla" && (
+              <button
+                type="button"
+                onClick={() => setShowKeymap((v) => !v)}
+                className="flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-border bg-surface-2/60 text-text-dim hover:text-text transition-colors cursor-pointer"
+              >
+                <LuKeyboard size={13} />
+                {showKeymap ? "Hide keymap" : "Keymap"}
+              </button>
+            )}
+          </div>
+          {settings.language === "bangla" && showKeymap && (
+            <KeymapGuide mode={settings.keyboardMode} />
+          )}
         </motion.div>
       ) : (
         <div className="mt-4 flex flex-col gap-6" onKeyDown={(e) => e.key === "Escape" && test.restart()} tabIndex={-1}>
@@ -157,6 +218,9 @@ export default function HomePage() {
             settings={settings}
             isPersonalBest={isPersonalBest}
             onRestart={test.restart}
+            onPracticeWeak={() => {
+              setSettings((prev) => ({ ...prev, testMode: "practice" }));
+            }}
           />
           <AdSlot slot="results-page" format="horizontal" />
         </div>

@@ -1,8 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { motion } from "motion/react";
-import { LuCheck, LuRotateCcw, LuShare2, LuTrophy } from "react-icons/lu";
+import { motion, useReducedMotion } from "motion/react";
+import { LuCheck, LuRotateCcw, LuShare2, LuTarget, LuTrophy } from "react-icons/lu";
 import type { FinalResult } from "@/lib/engines/coreEngine";
 import { calculateSkillScore, getSkillLevel } from "@/lib/skillScore";
 import { useCountUp } from "@/hooks/useCountUp";
@@ -13,19 +13,49 @@ interface ResultScreenProps {
   settings: TestSettings;
   isPersonalBest: boolean;
   onRestart: () => void;
+  onPracticeWeak?: () => void;
 }
 
-function Stat({ label, value }: { label: string; value: string | number }) {
+function WpmSparkline({ samples }: { samples: number[] }) {
+  if (samples.length < 2) return null;
+  const max = Math.max(...samples, 1);
+  const min = Math.min(...samples, 0);
+  const span = Math.max(1, max - min);
+  const width = 180;
+  const height = 34;
+
+  const points = samples
+    .map((v, i) => {
+      const x = (i / (samples.length - 1)) * (width - 8) + 4;
+      const y = height - 4 - ((v - min) / span) * (height - 8);
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    })
+    .join(" ");
+
   return (
-    <div className="flex flex-col gap-1">
-      <span className="text-text-faint text-xs uppercase tracking-wider">{label}</span>
-      <span className="text-2xl font-semibold text-text tabular-nums">{value}</span>
-    </div>
+    <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} aria-hidden className="shrink-0">
+      <polyline
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className="text-accent"
+        points={points}
+      />
+    </svg>
   );
 }
 
-export default function ResultScreen({ result, settings, isPersonalBest, onRestart }: ResultScreenProps) {
+export default function ResultScreen({
+  result,
+  settings,
+  isPersonalBest,
+  onRestart,
+  onPracticeWeak,
+}: ResultScreenProps) {
   const [copied, setCopied] = useState(false);
+  const reduceMotion = useReducedMotion();
 
   const totalChars = result.correctChars + result.incorrectChars + result.extraChars;
   const skillScore = useMemo(
@@ -41,19 +71,23 @@ export default function ResultScreen({ result, settings, isPersonalBest, onResta
   );
   const skillLevel = getSkillLevel(skillScore);
 
-  // Staggered count-up: each stat starts a little after the last, so the
-  // results screen reveals as a quick cascade rather than popping in fully
-  // formed. Decimals matches each value's own precision (accuracy is the
-  // only stat with fractional resolution) so the settled value is exact.
   const animWpm = useCountUp(result.wpm, { delayMs: 0 });
-  const animAccuracy = useCountUp(result.accuracy, { decimals: 2, delayMs: 60 });
-  const animConsistency = useCountUp(result.consistency, { delayMs: 120 });
-  const animRawWpm = useCountUp(result.rawWpm, { delayMs: 180 });
-  const animCpm = useCountUp(result.cpm, { delayMs: 240 });
-  const animBackspaces = useCountUp(result.backspaces, { delayMs: 300 });
-  const animSkillScore = useCountUp(skillScore, { delayMs: 420, durationMs: 900 });
+  const animAccuracy = useCountUp(result.accuracy, { decimals: 2, delayMs: 50 });
+  const animConsistency = useCountUp(result.consistency, { delayMs: 100 });
+  const animRawWpm = useCountUp(result.rawWpm, { delayMs: 150 });
+  const animCpm = useCountUp(result.cpm, { delayMs: 200 });
+  const animBackspaces = useCountUp(result.backspaces, { delayMs: 250 });
+  const animSkillScore = useCountUp(skillScore, { delayMs: 320, durationMs: 750 });
 
-  const shareText = `I typed ${result.wpm} WPM at ${result.accuracy}% accuracy on BanglaType (${settings.language === "bangla" ? settings.keyboardMode : "English"} mode) — ${skillLevel} 🏆`;
+  const weakChars = useMemo(
+    () =>
+      Object.entries(result.mistakeMap)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 6),
+    [result.mistakeMap]
+  );
+
+  const shareText = `I typed ${result.wpm} WPM at ${result.accuracy}% accuracy on BanglaType (${settings.language === "bangla" ? settings.keyboardMode : "English"} mode) — ${skillLevel}`;
 
   async function handleShare() {
     try {
@@ -65,58 +99,124 @@ export default function ResultScreen({ result, settings, isPersonalBest, onResta
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      // user cancelled share sheet — no-op
+      // user cancelled share sheet
     }
   }
 
   return (
-    <div className="animate-result-reveal rounded-xl border border-border bg-surface/80 p-8 flex flex-col gap-6">
-      {isPersonalBest && (
-        <span className="self-start text-xs font-semibold uppercase tracking-wider text-accent bg-accent/10 px-2 py-1 rounded">
-          New personal best
-        </span>
-      )}
+    <motion.div
+      initial={reduceMotion ? false : { opacity: 0, y: 6 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+      className="tray-recessed"
+    >
+      <div className="border-gradient-1px rounded-[11px] bg-surface overflow-hidden flex flex-col">
+        {/* Swiss 4-column primary stat strip */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 border-b border-border">
+          <div className="p-5 border-b sm:border-b-0 border-r border-border flex flex-col gap-1">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-mono text-[11px] uppercase tracking-wider text-text-faint">WPM</span>
+              {isPersonalBest && (
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-accent bg-accent/15 px-1.5 py-0.5 rounded">
+                  Best
+                </span>
+              )}
+            </div>
+            <span className="font-mono text-3xl font-bold text-accent tabular-nums">{animWpm}</span>
+          </div>
 
-      <div className="flex flex-wrap gap-10">
-        <Stat label="WPM" value={animWpm} />
-        <Stat label="Accuracy" value={`${animAccuracy}%`} />
-        <Stat label="Consistency" value={`${animConsistency}%`} />
-        <Stat label="Raw WPM" value={animRawWpm} />
-        <Stat label="CPM" value={animCpm} />
-        <Stat label="Backspaces" value={animBackspaces} />
-      </div>
+          <div className="p-5 border-b sm:border-b-0 sm:border-r border-border flex flex-col gap-1">
+            <span className="font-mono text-[11px] uppercase tracking-wider text-text-faint">Accuracy</span>
+            <span className="font-mono text-3xl font-bold text-text tabular-nums">{animAccuracy}%</span>
+          </div>
 
-      <div className="flex items-center gap-4 border-t border-border pt-6">
-        <div className="flex flex-col gap-1">
-          <span className="text-text-faint text-xs uppercase tracking-wider">Bangla Skill Score</span>
-          <span className="text-3xl font-bold text-accent">{animSkillScore}</span>
+          <div className="p-5 border-r border-border flex flex-col gap-1">
+            <span className="font-mono text-[11px] uppercase tracking-wider text-text-faint">Consistency</span>
+            <span className="font-mono text-3xl font-bold text-text tabular-nums">{animConsistency}%</span>
+          </div>
+
+          <div className="p-5 flex flex-col gap-1">
+            <span className="font-mono text-[11px] uppercase tracking-wider text-text-faint">Skill Score</span>
+            <div className="flex items-baseline gap-2">
+              <span className="font-mono text-3xl font-bold text-accent tabular-nums">{animSkillScore}</span>
+              <span className="inline-flex items-center gap-1 text-xs text-text-dim">
+                <LuTrophy size={12} className="text-accent" />
+                {skillLevel}
+              </span>
+            </div>
+          </div>
         </div>
-        <span className="flex items-center gap-1.5 text-sm font-medium text-text-dim bg-surface-2 px-3 py-1.5 rounded-full">
-          <LuTrophy size={14} className="text-accent" />
-          {skillLevel}
-        </span>
-      </div>
 
-      <div className="flex gap-3 pt-2">
-        <motion.button
-          onClick={onRestart}
-          whileHover={{ scale: 1.03 }}
-          whileTap={{ scale: 0.96 }}
-          className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-accent text-accent-contrast font-semibold shadow-sm shadow-accent/30 transition-colors duration-200 hover:bg-accent-hover"
-        >
-          <LuRotateCcw size={16} />
-          Restart <span className="opacity-70 font-normal">(Esc)</span>
-        </motion.button>
-        <motion.button
-          onClick={handleShare}
-          whileHover={{ scale: 1.03 }}
-          whileTap={{ scale: 0.96 }}
-          className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-surface-2 text-text font-medium transition-colors duration-200 hover:bg-border"
-        >
-          {copied ? <LuCheck size={16} /> : <LuShare2 size={16} />}
-          {copied ? "Copied!" : "Share result"}
-        </motion.button>
+        {/* Secondary telemetry & WPM curve row */}
+        <div className="px-5 py-3.5 border-b border-border/70 bg-bg/35 flex flex-wrap items-center justify-between gap-4 text-xs">
+          <div className="flex flex-wrap items-center gap-5 font-mono text-text-dim tabular-nums">
+            <span>
+              Raw <strong className="text-text">{animRawWpm}</strong>
+            </span>
+            <span>
+              CPM <strong className="text-text">{animCpm}</strong>
+            </span>
+            <span>
+              Backspaces <strong className="text-text">{animBackspaces}</strong>
+            </span>
+          </div>
+          <WpmSparkline samples={result.wpmSamples} />
+        </div>
+
+        {/* Bottom action & weak-keys dock */}
+        <div className="p-5 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center gap-2">
+            {weakChars.length > 0 ? (
+              <>
+                <span className="font-mono text-[11px] uppercase tracking-wider text-text-faint mr-1">
+                  Mistakes
+                </span>
+                {weakChars.map(([ch, count]) => (
+                  <span
+                    key={ch}
+                    title={`${count} mistakes`}
+                    className="inline-flex items-center justify-center min-w-8 h-8 px-2 rounded-lg bg-danger/10 border border-danger/35 text-text text-base"
+                    style={{ fontFamily: settings.language === "bangla" ? "var(--font-bangla)" : "var(--font-mono)" }}
+                  >
+                    {ch}
+                  </span>
+                ))}
+              </>
+            ) : (
+              <span className="text-xs text-text-dim">Clean run — zero character mistakes.</span>
+            )}
+          </div>
+
+          <div className="flex flex-wrap gap-2.5">
+            <button
+              type="button"
+              onClick={onRestart}
+              className="flex items-center gap-2 px-4 py-2 rounded-full bg-accent text-accent-contrast text-sm font-semibold transition-colors duration-150 hover:bg-accent-hover cursor-pointer"
+            >
+              <LuRotateCcw size={15} />
+              Restart <span className="opacity-75 font-normal">(Esc)</span>
+            </button>
+            {onPracticeWeak && weakChars.length > 0 && (
+              <button
+                type="button"
+                onClick={onPracticeWeak}
+                className="flex items-center gap-2 px-4 py-2 rounded-full bg-surface-2 border border-border text-text text-sm font-medium transition-colors duration-150 hover:border-accent/40 cursor-pointer"
+              >
+                <LuTarget size={15} className="text-accent" />
+                Practice weak keys
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={handleShare}
+              className="flex items-center gap-2 px-4 py-2 rounded-full bg-surface-2 border border-border text-text text-sm font-medium transition-colors duration-150 hover:border-accent/40 cursor-pointer"
+            >
+              {copied ? <LuCheck size={15} /> : <LuShare2 size={15} />}
+              {copied ? "Copied!" : "Share"}
+            </button>
+          </div>
+        </div>
       </div>
-    </div>
+    </motion.div>
   );
 }

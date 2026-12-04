@@ -6,6 +6,13 @@ export type WordCount = 10 | 25 | 50 | 100;
 export type BanglaCategory = "general" | "formal" | "exam" | "journalism" | "casual";
 export type Theme = "dark" | "light";
 
+export type InputPipelineSource =
+  | "english"
+  | "built-in-avro"
+  | "built-in-bijoy"
+  | "external-bijoy-classic"
+  | "external-unicode";
+
 export interface TestSettings {
   language: Language;
   keyboardMode: KeyboardMode;
@@ -15,6 +22,7 @@ export interface TestSettings {
   category: BanglaCategory;
   customText: string;
   soundEnabled: boolean;
+  examMode?: boolean;
 }
 
 export interface TestHistoryEntry {

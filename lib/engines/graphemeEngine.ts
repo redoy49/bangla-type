@@ -112,3 +112,11 @@ export function compareGraphemes(
 export function graphemeLength(text: string, locale = "bn"): number {
   return splitGraphemes(text, locale).length;
 }
+
+/** Removes the last visual grapheme cluster from a string safely. */
+export function popLastGrapheme(text: string, locale = "bn"): string {
+  if (!text) return "";
+  const graphemes = splitGraphemes(text, locale);
+  graphemes.pop();
+  return graphemes.join("");
+}

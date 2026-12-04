@@ -49,8 +49,12 @@ export default function Segmented<T extends string>({
             {active && (
               <motion.span
                 layoutId={`segmented-${groupId}`}
-                className="absolute inset-0 -z-10 rounded-full bg-accent shadow-sm shadow-accent/30"
-                transition={reduceMotion ? { duration: 0 } : { type: "spring", stiffness: 500, damping: 34 }}
+                className="absolute inset-0 -z-10 rounded-full bg-accent shadow-sm shadow-accent/25"
+                transition={
+                  reduceMotion
+                    ? { duration: 0 }
+                    : { duration: 0.16, ease: [0.16, 1, 0.3, 1] }
+                }
               />
             )}
             {opt.label}

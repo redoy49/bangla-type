@@ -1,5 +1,6 @@
 "use client";
 
+import { LuShieldAlert } from "react-icons/lu";
 import Segmented from "@/components/ui/Segmented";
 import type { BanglaCategory, Duration, Language, KeyboardMode, TestMode, TestSettings, WordCount } from "@/lib/types";
 
@@ -10,14 +11,14 @@ interface ModeSwitcherProps {
 }
 
 const LANGUAGES: { value: Language; label: string }[] = [
-  { value: "english", label: "English" },
+  { value: "english", label: "EN" },
   { value: "bangla", label: "বাংলা" },
 ];
 
 const KEYBOARD_MODES: { value: KeyboardMode; label: string; forLanguage: Language }[] = [
   { value: "english", label: "English", forLanguage: "english" },
-  { value: "avro", label: "Avro Phonetic", forLanguage: "bangla" },
-  { value: "bijoy", label: "Bijoy Bayanno", forLanguage: "bangla" },
+  { value: "avro", label: "Avro", forLanguage: "bangla" },
+  { value: "bijoy", label: "Bijoy", forLanguage: "bangla" },
 ];
 
 const TEST_MODES: { value: TestMode; label: string }[] = [
@@ -104,6 +105,21 @@ export default function ModeSwitcher({ settings, onChange, locked }: ModeSwitche
           onChange={(c) => onChange({ category: c })}
         />
       )}
+
+      <button
+        type="button"
+        disabled={locked}
+        onClick={() => onChange({ examMode: !settings.examMode })}
+        title="Exam Mode: disable Backspace"
+        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${
+          settings.examMode
+            ? "border-accent bg-accent/15 text-accent"
+            : "border-border bg-surface-2/50 text-text-dim hover:text-text"
+        } ${locked ? "opacity-40 cursor-not-allowed" : "cursor-pointer"}`}
+      >
+        <LuShieldAlert size={13} />
+        Exam (No Backspace)
+      </button>
 
       {settings.testMode === "custom" && (
         <textarea
