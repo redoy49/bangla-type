@@ -4,8 +4,6 @@ export type TestMode = "time" | "words" | "passage" | "daily" | "practice" | "cu
 export type Duration = 15 | 30 | 60 | 180 | 300;
 export type WordCount = 10 | 25 | 50 | 100;
 export type BanglaCategory = "general" | "formal" | "exam" | "journalism" | "casual";
-export type BanglaFont = "solaimani" | "noto" | "siliguri" | "serif";
-export type EnglishFont = "roboto-mono" | "jetbrains-mono" | "geist-mono" | "roboto";
 export type TextSize = "md" | "lg" | "xl";
 export type CaretStyle = "line" | "underline";
 export type Theme = "dark" | "light";
@@ -29,8 +27,6 @@ export interface TestSettings {
   soundVolume?: number;
   muteErrorTone?: boolean;
   examMode?: boolean;
-  banglaFont?: BanglaFont;
-  englishFont?: EnglishFont;
   textSize?: TextSize;
   ghostCaret?: boolean;
   caretStyle?: CaretStyle;

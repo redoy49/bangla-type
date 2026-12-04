@@ -7,8 +7,7 @@ import {
   type SmoothCaretHandle,
 } from "@/components/typing/Caret";
 import { compareGraphemes, splitGraphemes, type CharState } from "@/lib/engines/graphemeEngine";
-import { resolveTypingFontFamily } from "@/lib/fonts";
-import type { BanglaFont, CaretStyle, EnglishFont, TextSize } from "@/lib/types";
+import type { CaretStyle, TextSize } from "@/lib/types";
 
 const STATE_CLASS: Record<CharState, string> = {
   pending: "text-text-faint",
@@ -85,8 +84,6 @@ interface TypingAreaProps {
   disabled: boolean;
   running: boolean;
   ghostWpm?: number | null;
-  banglaFont?: BanglaFont;
-  englishFont?: EnglishFont;
   textSize?: TextSize;
   caretStyle?: CaretStyle;
   inputRef: React.RefObject<HTMLInputElement | null>;
@@ -142,8 +139,6 @@ export default function TypingArea({
   disabled,
   running,
   ghostWpm,
-  banglaFont = "solaimani",
-  englishFont = "roboto-mono",
   textSize = "lg",
   caretStyle = "line",
   inputRef,
@@ -197,7 +192,7 @@ export default function TypingArea({
     if (!track) return;
     const measured = parseFloat(getComputedStyle(track).lineHeight);
     if (!Number.isNaN(measured)) setLineHeight(measured);
-  }, [locale, banglaFont, englishFont, textSize]);
+  }, [locale, textSize]);
 
   useLayoutEffect(() => {
     const track = trackRef.current;
@@ -260,8 +255,6 @@ export default function TypingArea({
     ghostPos.wordIdx,
     ghostPos.charIdx,
     locale,
-    banglaFont,
-    englishFont,
     textSize,
     lineHeight,
     disabled,
@@ -284,11 +277,7 @@ export default function TypingArea({
             locale === "bn" ? "tracking-normal leading-[1.85]" : "tracking-wide leading-relaxed"
           } ${disabled ? "opacity-60" : ""}`}
           style={{
-            fontFamily: resolveTypingFontFamily(
-              locale === "bn" ? "bangla" : "english",
-              banglaFont,
-              englishFont
-            ),
+            fontFamily: locale === "bn" ? "var(--font-bangla)" : "var(--font-mono)",
           }}
         >
           <div

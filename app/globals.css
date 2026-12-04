@@ -53,13 +53,7 @@
   --color-accent-contrast: var(--accent-contrast);
   --color-danger: var(--danger);
   --font-mono: var(--font-geist-mono);
-  --font-english-roboto-mono: var(--font-english-roboto-mono);
-  --font-english-jetbrains: var(--font-english-jetbrains);
-  --font-english-roboto: var(--font-english-roboto);
-  --font-bangla-solaimani: var(--font-bangla-solaimani);
-  --font-bangla: var(--font-bangla);
-  --font-bangla-siliguri: var(--font-bangla-siliguri);
-  --font-bangla-serif: var(--font-bangla-serif);
+  --font-bangla: var(--font-bangla-solaimani), var(--font-bangla-serif), sans-serif;
 }
 
 body {

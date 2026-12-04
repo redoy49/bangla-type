@@ -18,7 +18,6 @@ import PointerFlashlight from "@/components/ui/PointerFlashlight";
 import { useCountUp } from "@/hooks/useCountUp";
 import type { FinalResult } from "@/lib/engines/coreEngine";
 import { normalizeText } from "@/lib/engines/graphemeEngine";
-import { resolveTypingFontFamily } from "@/lib/fonts";
 import { calculateSkillScore, getSkillLevel } from "@/lib/skillScore";
 import type { TestSettings } from "@/lib/types";
 
@@ -349,11 +348,8 @@ export default function ResultScreen({
                       title={`${count} mistakes`}
                       className="inline-flex items-center justify-center min-w-8 h-8 px-2 rounded-lg bg-danger/10 border border-danger/35 text-text text-base"
                       style={{
-                        fontFamily: resolveTypingFontFamily(
-                          settings.language,
-                          settings.banglaFont,
-                          settings.englishFont
-                        ),
+                        fontFamily:
+                          settings.language === "bangla" ? "var(--font-bangla)" : "var(--font-mono)",
                       }}
                     >
                       {ch}
@@ -481,11 +477,8 @@ export default function ResultScreen({
         <div
           className="p-5 max-h-[60vh] overflow-y-auto flex flex-wrap gap-2.5 text-lg leading-relaxed"
           style={{
-            fontFamily: resolveTypingFontFamily(
-              settings.language,
-              settings.banglaFont,
-              settings.englishFont
-            ),
+            fontFamily:
+              settings.language === "bangla" ? "var(--font-bangla)" : "var(--font-mono)",
           }}
         >
           {allTypedList.map((typed, idx) => {

@@ -53,7 +53,7 @@ export async function exportScorecardPng(params: {
   ctx.stroke();
 
   ctx.fillStyle = "#f2f2f2";
-  ctx.font = '700 22px "Noto Sans Bengali", sans-serif';
+  ctx.font = '700 22px "SolaimanLipi", "Noto Serif Bengali", sans-serif';
   ctx.fillText("ব", 127, 139);
   ctx.fillStyle = "#d97757";
   ctx.fillRect(146, 120, 3.5, 22);
