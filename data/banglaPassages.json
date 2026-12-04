@@ -1,0 +1,36 @@
+{
+  "bangla": [
+    {
+      "id": "exam-office",
+      "title": "অফিসিয়াল প্রতিবেদন (Exam Prep)",
+      "text": "ডিজিটাল বাংলাদেশ বিনির্মাণে সরকারি ও বেসরকারি দপ্তরে নির্ভুল বাংলা টাইপিং দক্ষতা অত্যন্ত গুরুত্বপূর্ণ। প্রতিবেদন তৈরি, চিঠিপত্র আদান-প্রদান এবং নথিপত্র সংরক্ষণে দ্রুতগতির পাশাপাশি সঠিক বানান ও যুক্তাক্ষরের ব্যবহার নিশ্চিত করতে হয়। নিয়মিত অনুশীলন ও মনোযোগের মাধ্যমে যেকোনো পরীক্ষার্থী কাঙ্ক্ষিত গতি অর্জন করতে পারে।"
+    },
+    {
+      "id": "heritage-bangla",
+      "title": "মাতৃভাষা ও সাহিত্য",
+      "text": "আমাদের মাতৃভাষা বাংলা কেবল ভাব প্রকাশের মাধ্যম নয়, এটি আমাদের ইতিহাস, সংস্কৃতি ও আত্মপরিচয়ের ধারক। ১৯৫২ সালের ভাষা আন্দোলনের চেতনা আমাদের সাহস ও সৃজনশীলতার উৎস হয়ে আছে। বিশ্বজুড়ে কোটি কোটি মানুষ আজ কম্পিউটার ও মোবাইলে বাংলায় লিখছে, পড়ছে এবং জ্ঞানচর্চা করছে।"
+    },
+    {
+      "id": "tech-future",
+      "title": "প্রযুক্তি ও ভবিষ্যৎ",
+      "text": "আধুনিক তথ্যপ্রযুক্তির যুগে কৃত্রিম বুদ্ধিমত্তা, সফটওয়্যার প্রকৌশল ও ডেটা বিশ্লেষণ কর্মক্ষেত্রে নতুন দিগন্ত উন্মোচন করেছে। তরুণ প্রজন্ম যদি ইংরেজির পাশাপাশি নিজ ভাষাতেও দক্ষভাবে প্রযুক্তি ব্যবহার করতে শেখে, তবে দেশীয় উদ্ভাবন আরও দ্রুত এগিয়ে যাবে।"
+    },
+    {
+      "id": "nature-bengal",
+      "title": "প্রকৃতি ও ঋতু",
+      "text": "ষড়ঋতুর দেশ বাংলাদেশে প্রতিটি ঋতু নিজস্ব রূপ ও রঙ নিয়ে হাজির হয়। গ্রীষ্মের তীব্র রোদের পর বর্ষার ঝুম বৃষ্টি প্রকৃতিকে সজীব করে তোলে। শরতের কাশফুল, শীতের কুয়াশা আর বসন্তের কোকিলের ডাক মানুষের মনকে আনন্দিত করে।"
+    }
+  ],
+  "english": [
+    {
+      "id": "craft-precision",
+      "title": "Precision & Flow",
+      "text": "Consistent accuracy always beats raw bursts of speed. Keep your fingers anchored on the home row, look two words ahead in the line, and let rhythm guide every keystroke across longer passages."
+    },
+    {
+      "id": "systems-engineering",
+      "title": "Systems Craft",
+      "text": "Great software feels instantaneous because every millisecond between user input and visual feedback is protected. Measure real latency, eliminate layout shifts, and keep interfaces calm under pressure."
+    }
+  ]
+}

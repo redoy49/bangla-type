@@ -1,13 +1,34 @@
 import englishData from "@/data/englishWords.json";
 import banglaData from "@/data/banglaWords.json";
+import passagesData from "@/data/banglaPassages.json";
 import type { BanglaCategory, Language } from "@/lib/types";
 
-function shuffleSample<T>(pool: T[], count: number): T[] {
+function mulberry32(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+export function hashStringSeed(input: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < input.length; i++) {
+    h ^= input.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+function shuffleSample<T>(pool: T[], count: number, rng: () => number = Math.random): T[] {
   const arr = [...pool];
   const out: T[] = [];
   for (let i = 0; i < count; i++) {
-    if (arr.length === 0) arr.push(...pool); // wrap around for large counts
-    const idx = Math.floor(Math.random() * arr.length);
+    if (arr.length === 0) arr.push(...pool);
+    const idx = Math.floor(rng() * arr.length);
     out.push(arr[idx]);
     arr.splice(idx, 1);
   }
@@ -18,24 +39,43 @@ export function generateWords(
   language: Language,
   count: number,
   category: BanglaCategory = "general",
-  weakChars: Set<string> | null = null
+  weakChars: Set<string> | null = null,
+  seed?: string
 ): string[] {
   const pool: string[] =
     language === "english" ? englishData.common : (banglaData[category] ?? banglaData.general);
+  const rng = seed ? mulberry32(hashStringSeed(seed)) : Math.random;
 
   if (weakChars && weakChars.size > 0) {
-    // Weak-character adaptive practice: bias sampling toward words that
-    // contain at least one of the user's frequently-mistyped characters.
     const weighted = pool.filter((w) => [...weakChars].some((c) => w.includes(c)));
     if (weighted.length >= Math.min(count, 5)) {
-      return shuffleSample(weighted, count);
+      return shuffleSample(weighted, count, rng);
     }
   }
 
-  return shuffleSample(pool, count);
+  return shuffleSample(pool, count, rng);
 }
 
-/** Generates a long word stream for time-based tests (more than needed, extended on demand). */
+export function generatePassageWords(language: Language, seed?: string): string[] {
+  const list = language === "english" ? passagesData.english : passagesData.bangla;
+  const rng = seed ? mulberry32(hashStringSeed(seed)) : Math.random;
+  const chosen = list[Math.floor(rng() * list.length)] ?? list[0];
+  const secondary = list[(list.indexOf(chosen) + 1) % list.length];
+  return `${chosen.text} ${secondary.text}`.trim().split(/\s+/);
+}
+
+export function getTodayDateKey(): string {
+  return new Date().toISOString().slice(0, 10);
+}
+
+export function generateDailyWords(language: Language, dateKey = getTodayDateKey()): string[] {
+  return generatePassageWords(language, `daily:${language}:${dateKey}`);
+}
+
+export function getPassagePresets(language: Language) {
+  return language === "english" ? passagesData.english : passagesData.bangla;
+}
+
 export function generateWordStream(
   language: Language,
   category: BanglaCategory = "general",

@@ -40,6 +40,8 @@ export interface LiveStats {
 export interface FinalResult extends LiveStats {
   consistency: number;
   wpmSamples: number[];
+  rawWpmSamples: number[];
+  errorSamples: number[];
   mistakeMap: Record<string, number>;
 }
 

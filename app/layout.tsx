@@ -1,5 +1,10 @@
 import type { Metadata } from "next";
-import { Geist_Mono, Noto_Sans_Bengali } from "next/font/google";
+import {
+  Geist_Mono,
+  Hind_Siliguri,
+  Noto_Sans_Bengali,
+  Noto_Serif_Bengali,
+} from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
 import ThemeProvider from "@/components/ThemeProvider";
@@ -18,10 +23,22 @@ const notoBengali = Noto_Sans_Bengali({
   weight: ["400", "500", "600", "700"],
 });
 
+const hindSiliguri = Hind_Siliguri({
+  variable: "--font-bangla-siliguri",
+  subsets: ["bengali"],
+  weight: ["400", "500", "600", "700"],
+});
+
+const notoSerifBengali = Noto_Serif_Bengali({
+  variable: "--font-bangla-serif",
+  subsets: ["bengali"],
+  weight: ["400", "500", "600", "700"],
+});
+
 export const metadata: Metadata = {
   title: "BanglaType — Bangla & English Typing Test",
   description:
-    "A fast, Unicode-safe typing test for English and Bangla (Avro Phonetic & Bijoy Bayanno), with real-time WPM, accuracy, and a Bangla Skill Score.",
+    "A fast, Unicode-safe typing test for English and Bangla (Bijoy Bayanno & Avro Phonetic), with real-time WPM, live mechanical keycap deck, leaderboard, and 1v1 races.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -29,7 +46,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${geistMono.variable} ${notoBengali.variable} h-full antialiased`}
+      className={`${geistMono.variable} ${notoBengali.variable} ${hindSiliguri.variable} ${notoSerifBengali.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-bg text-text">
         <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">

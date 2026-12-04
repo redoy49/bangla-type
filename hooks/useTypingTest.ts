@@ -2,7 +2,8 @@
 
 /**
  * useTypingTest — the React glue between the pure engines, the caret-tracked
- * <input> (with full OS IME & 3-mode Bijoy Bayanno support), and the UI.
+ * <input> (with full OS IME & 3-mode Bijoy Bayanno support), leaderboard
+ * anti-cheat telemetry, live key highlighting, and the UI.
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -23,12 +24,22 @@ import {
   type TestStatus,
 } from "@/lib/engines/coreEngine";
 import { normalizeText, splitGraphemes } from "@/lib/engines/graphemeEngine";
-import { playBackspaceClick, playErrorTone, playKeyClick, playWordCommit } from "@/lib/sound";
+import {
+  playBackspaceClick,
+  playErrorTone,
+  playKeyClick,
+  playWordCommit,
+  preloadSoundPack,
+} from "@/lib/sound";
 import { getMistakeHeatmap, loadHistory } from "@/lib/storage";
 import type { InputPipelineSource, TestSettings } from "@/lib/types";
 import { calculateConsistency } from "@/lib/utils/accuracy";
 import { buildTestText, containsBangla } from "@/lib/utils/unicodeHelper";
-import { generateWords } from "@/lib/wordGenerator";
+import {
+  generateDailyWords,
+  generatePassageWords,
+  generateWords,
+} from "@/lib/wordGenerator";
 
 const STATS_INTERVAL_MS = 250;
 const WORD_BATCH = 40;
@@ -38,6 +49,10 @@ const CONTROL_KEYS = new Set([
   "Home", "End", "PageUp", "PageDown", "Delete", "Insert",
   "F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "F11", "F12",
 ]);
+
+export interface UseTypingTestOptions {
+  overrideWords?: string[];
+}
 
 export interface UseTypingTestApi {
   status: TestStatus;
@@ -49,10 +64,13 @@ export interface UseTypingTestApi {
   pendingHint: string | null;
   romanBuffer: string;
   detectedPipeline: InputPipelineSource;
+  activeKeyCode: string | null;
+  sessionToken: string | null;
   comparedCurrentWord: ReturnType<typeof getComparedChars>;
   liveStats: LiveStats;
   result: FinalResult | null;
   inputRef: React.RefObject<HTMLInputElement | null>;
+  getKeystrokeDeltas: () => number[];
   handleKeyDown: (e: React.KeyboardEvent<HTMLInputElement>) => void;
   handleKeyUp: (e: React.KeyboardEvent<HTMLInputElement>) => void;
   handleInput: (e: React.FormEvent<HTMLInputElement>) => void;
@@ -68,16 +86,26 @@ function defaultPipelineForSettings(settings: TestSettings): InputPipelineSource
   return settings.keyboardMode === "avro" ? "built-in-avro" : "built-in-bijoy";
 }
 
-export function useTypingTest(settings: TestSettings): UseTypingTestApi {
+function isTimedMode(mode: TestSettings["testMode"]): boolean {
+  return mode === "time" || mode === "passage" || mode === "daily";
+}
+
+export function useTypingTest(
+  settings: TestSettings,
+  options?: UseTypingTestOptions
+): UseTypingTestApi {
   const locale = settings.language === "bangla" ? "bn" : "en";
+  const overrideWords = options?.overrideWords;
 
   const [status, setStatus] = useState<TestStatus>("idle");
-  const [words, setWords] = useState<string[]>([]);
+  const [words, setWords] = useState<string[]>(() => overrideWords ?? []);
   const [typedWords, setTypedWords] = useState<string[]>([]);
   const [currentWordIndex, setCurrentWordIndex] = useState(0);
   const [currentTyped, setCurrentTyped] = useState("");
   const [pendingHint, setPendingHint] = useState<string | null>(null);
   const [romanBuffer, setRomanBuffer] = useState("");
+  const [activeKeyCode, setActiveKeyCode] = useState<string | null>(null);
+  const [sessionToken, setSessionToken] = useState<string | null>(null);
   const [detectedPipeline, setDetectedPipeline] = useState<InputPipelineSource>(() =>
     defaultPipelineForSettings(settings)
   );
@@ -93,8 +121,8 @@ export function useTypingTest(settings: TestSettings): UseTypingTestApi {
   const bijoyEventsRef = useRef<BijoyKeyEvent[]>([]);
   const wordBijoyEventsRef = useRef<BijoyKeyEvent[][]>([]);
   const isComposingRef = useRef(false);
+  const keyHighlightTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Keydown metadata for distinguishing built-in Bijoy vs external Bijoy Classic SendInput
   const lastKeyMetaRef = useRef<{
     key: string;
     shiftKey: boolean;
@@ -108,8 +136,12 @@ export function useTypingTest(settings: TestSettings): UseTypingTestApi {
   const detectedPipelineRef = useRef<InputPipelineSource>(defaultPipelineForSettings(settings));
 
   const startTimeRef = useRef<number | null>(null);
+  const lastKeyAtRef = useRef<number | null>(null);
+  const keystrokeDeltasRef = useRef<number[]>([]);
   const backspaceCountRef = useRef(0);
   const wpmSamplesRef = useRef<number[]>([]);
+  const rawWpmSamplesRef = useRef<number[]>([]);
+  const errorSamplesRef = useRef<number[]>([]);
   const mistakeMapRef = useRef<Record<string, number>>({});
   const rafRef = useRef<number | null>(null);
   const lastStatsAtRef = useRef(0);
@@ -149,6 +181,44 @@ export function useTypingTest(settings: TestSettings): UseTypingTestApi {
     }
   }, []);
 
+  const fetchSignedSession = useCallback(async () => {
+    if (overrideWords) return;
+    if (!isTimedMode(settings.testMode)) {
+      setSessionToken(null);
+      return;
+    }
+    try {
+      const res = await fetch("/api/leaderboard/session", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          language: settings.language,
+          keyboardMode: settings.keyboardMode,
+          testMode: settings.testMode,
+          duration: settings.duration,
+          wordCount: settings.wordCount,
+          category: settings.category,
+        }),
+      });
+      if (!res.ok) return;
+      const data = (await res.json()) as { sessionToken?: string; words?: string[] };
+      if (statusRef.current === "idle" && data.sessionToken && Array.isArray(data.words)) {
+        setSessionToken(data.sessionToken);
+        setWords(data.words);
+      }
+    } catch {
+      // Offline / network failure gracefully falls back to local words
+    }
+  }, [
+    overrideWords,
+    settings.testMode,
+    settings.language,
+    settings.keyboardMode,
+    settings.duration,
+    settings.wordCount,
+    settings.category,
+  ]);
+
   const resetInternal = useCallback(
     (freshWords: string[]) => {
       setWords(freshWords);
@@ -157,6 +227,8 @@ export function useTypingTest(settings: TestSettings): UseTypingTestApi {
       setCurrentTyped("");
       setPendingHint(null);
       setRomanBuffer("");
+      setActiveKeyCode(null);
+      setSessionToken(null);
       setResult(null);
       setStatus("idle");
 
@@ -172,8 +244,12 @@ export function useTypingTest(settings: TestSettings): UseTypingTestApi {
       isComposingRef.current = false;
       syntheticAnsiSignalRef.current = false;
       startTimeRef.current = null;
+      lastKeyAtRef.current = null;
+      keystrokeDeltasRef.current = [];
       backspaceCountRef.current = 0;
       wpmSamplesRef.current = [];
+      rawWpmSamplesRef.current = [];
+      errorSamplesRef.current = [];
       mistakeMapRef.current = {};
       setLiveStats(computeLiveStats([], [], null, Date.now(), 0));
     },
@@ -181,8 +257,17 @@ export function useTypingTest(settings: TestSettings): UseTypingTestApi {
   );
 
   const buildFreshWords = useCallback((): string[] => {
+    if (overrideWords && overrideWords.length > 0) {
+      return overrideWords;
+    }
     if (settings.testMode === "custom" && settings.customText.trim()) {
       return settings.customText.trim().split(/\s+/);
+    }
+    if (settings.testMode === "daily") {
+      return generateDailyWords(settings.language);
+    }
+    if (settings.testMode === "passage") {
+      return generatePassageWords(settings.language);
     }
     const count = settings.testMode === "words" ? settings.wordCount : WORD_BATCH;
     let weakChars: Set<string> | null = null;
@@ -194,14 +279,16 @@ export function useTypingTest(settings: TestSettings): UseTypingTestApi {
       }
     }
     return generateWords(settings.language, count, settings.category, weakChars);
-  }, [settings]);
+  }, [overrideWords, settings]);
 
   useEffect(() => {
     if (statusRef.current === "running") return;
     pipelineOverrideRef.current = null;
     resetInternal(buildFreshWords());
+    void fetchSignedSession();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
+    overrideWords,
     settings.language,
     settings.keyboardMode,
     settings.testMode,
@@ -231,6 +318,8 @@ export function useTypingTest(settings: TestSettings): UseTypingTestApi {
       ...stats,
       consistency,
       wpmSamples: [...wpmSamplesRef.current],
+      rawWpmSamples: [...rawWpmSamplesRef.current],
+      errorSamples: [...errorSamplesRef.current],
       mistakeMap: { ...mistakeMapRef.current },
     });
     setLiveStats(stats);
@@ -257,9 +346,12 @@ export function useTypingTest(settings: TestSettings): UseTypingTestApi {
         );
         setLiveStats(stats);
         wpmSamplesRef.current.push(stats.wpm);
+        rawWpmSamplesRef.current.push(stats.rawWpm);
+        errorSamplesRef.current.push(stats.incorrectChars + stats.extraChars);
 
         if (
-          settings.testMode === "time" &&
+          !overrideWords &&
+          isTimedMode(settings.testMode) &&
           isTimeExpired(startTimeRef.current, now, settings.duration)
         ) {
           finishTest();
@@ -273,22 +365,28 @@ export function useTypingTest(settings: TestSettings): UseTypingTestApi {
     return () => {
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
     };
-  }, [status, settings.testMode, settings.duration, locale, finishTest]);
+  }, [status, overrideWords, settings.testMode, settings.duration, locale, finishTest]);
 
   const ensureMoreWords = useCallback(() => {
+    if (overrideWords) return;
     if (settings.testMode !== "time") return;
     if (currentIndexRef.current >= wordsRef.current.length - 10) {
       const more = generateWords(settings.language, WORD_BATCH, settings.category);
       setWords((prev) => [...prev, ...more]);
     }
-  }, [settings.testMode, settings.language, settings.category]);
+  }, [overrideWords, settings.testMode, settings.language, settings.category]);
 
   const startIfNeeded = useCallback(() => {
+    const now = performance.now();
     if (statusRef.current === "idle") {
-      startTimeRef.current = performance.now();
-      lastStatsAtRef.current = startTimeRef.current;
+      startTimeRef.current = now;
+      lastKeyAtRef.current = now;
+      lastStatsAtRef.current = now;
       setStatus("running");
       statusRef.current = "running";
+    } else if (lastKeyAtRef.current !== null) {
+      keystrokeDeltasRef.current.push(Math.round(now - lastKeyAtRef.current));
+      lastKeyAtRef.current = now;
     }
   }, []);
 
@@ -332,7 +430,14 @@ export function useTypingTest(settings: TestSettings): UseTypingTestApi {
     clearDomInput();
     setCurrentWordIndex((prev) => prev + 1);
 
-    if (settings.testMode === "words" && isWordCountReached(idx + 1, settings.wordCount)) {
+    const isFiniteList =
+      Boolean(overrideWords) ||
+      settings.testMode === "words" ||
+      settings.testMode === "passage" ||
+      settings.testMode === "daily" ||
+      settings.testMode === "custom";
+
+    if (isFiniteList && isWordCountReached(idx + 1, wordsRef.current.length)) {
       finishTest();
       return;
     }
@@ -343,7 +448,7 @@ export function useTypingTest(settings: TestSettings): UseTypingTestApi {
     trackMistakes,
     settings.soundEnabled,
     settings.testMode,
-    settings.wordCount,
+    overrideWords,
     clearDomInput,
     finishTest,
     ensureMoreWords,
@@ -363,7 +468,6 @@ export function useTypingTest(settings: TestSettings): UseTypingTestApi {
         return;
       }
 
-      // If OS IME / Bijoy Unicode mode / Avro Desktop sends Bangla Unicode directly
       if (containsBangla(rawValue)) {
         const normalized = normalizeText(rawValue);
         setDetectedPipeline("external-unicode");
@@ -385,7 +489,6 @@ export function useTypingTest(settings: TestSettings): UseTypingTestApi {
         return;
       }
 
-      // Bijoy Bayanno mode: seamlessly supports Built-in, External Classic (ANSI), & Unicode
       const override = pipelineOverrideRef.current;
       const shouldUseAnsi =
         override === "external-bijoy-classic" ||
@@ -404,7 +507,6 @@ export function useTypingTest(settings: TestSettings): UseTypingTestApi {
         return;
       }
 
-      // Sync built-in Bijoy keystroke buffer with rawValue changes
       if (rawValue.length === 0) {
         bijoyEventsRef.current = [];
       } else if (rawValue.length < prevRaw.length) {
@@ -428,8 +530,6 @@ export function useTypingTest(settings: TestSettings): UseTypingTestApi {
 
       const assembled = assembleBijoyKeystrokes(bijoyEventsRef.current);
 
-      // First-word target-assisted disambiguation for ambiguous ASCII Bijoy Classic
-      // (e.g. typing `evsjv` for `বাংলা` vs built-in QWERTY `ডরুলি`).
       if (
         !override &&
         currentIndexRef.current === 0 &&
@@ -461,7 +561,6 @@ export function useTypingTest(settings: TestSettings): UseTypingTestApi {
         return;
       }
       if (isComposingRef.current) {
-        // Show live IME composition preview without committing
         const val = e.currentTarget.value;
         if (containsBangla(val)) {
           startIfNeeded();
@@ -474,7 +573,6 @@ export function useTypingTest(settings: TestSettings): UseTypingTestApi {
       const val = e.currentTarget.value;
       const isBackspace = val.length < rawInputRef.current.length;
 
-      // Handle mobile/IME space insertion inside input value
       if (val.endsWith(" ") || val.endsWith("\n")) {
         const trimmed = val.slice(0, -1);
         if (trimmed.length > 0) {
@@ -534,7 +632,16 @@ export function useTypingTest(settings: TestSettings): UseTypingTestApi {
         return;
       }
 
-      // Detect Bijoy Bayanno global mode-switch shortcuts (Ctrl+Alt+B / Ctrl+Alt+V)
+      if (settings.soundEnabled) {
+        preloadSoundPack();
+      }
+
+      if (e.code) {
+        setActiveKeyCode(e.code);
+        if (keyHighlightTimerRef.current) clearTimeout(keyHighlightTimerRef.current);
+        keyHighlightTimerRef.current = setTimeout(() => setActiveKeyCode(null), 140);
+      }
+
       if (e.ctrlKey && e.altKey && (e.key.toLowerCase() === "b" || e.key.toLowerCase() === "v")) {
         syntheticAnsiSignalRef.current = false;
         pipelineOverrideRef.current = null;
@@ -550,7 +657,6 @@ export function useTypingTest(settings: TestSettings): UseTypingTestApi {
         return;
       }
 
-      // Record metadata for Bijoy Classic SendInput / KEYEVENTF_UNICODE detection
       if (e.key.length === 1) {
         const isUnicodeInjected = e.code === "" || e.code === "Unidentified";
         if (isUnicodeInjected && !containsBangla(e.key)) {
@@ -570,7 +676,6 @@ export function useTypingTest(settings: TestSettings): UseTypingTestApi {
       }
 
       if (e.ctrlKey || e.metaKey || e.altKey) {
-        // Allow Alt+Numpad (Bijoy Classic sends extended ANSI like †, ‡, © via Alt+0xxx)
         return;
       }
 
@@ -584,7 +689,6 @@ export function useTypingTest(settings: TestSettings): UseTypingTestApi {
         backspaceCountRef.current += 1;
         if (settings.soundEnabled) playBackspaceClick();
 
-        // Cross-word backspace when current input is empty
         if (rawInputRef.current.length === 0) {
           e.preventDefault();
           const prevIdx = currentIndexRef.current - 1;
@@ -635,7 +739,6 @@ export function useTypingTest(settings: TestSettings): UseTypingTestApi {
   );
 
   const handleKeyUp = useCallback((e: React.KeyboardEvent<HTMLInputElement>) => {
-    // Rapid synthetic ShiftUp (< 6ms from ShiftDown + character) signals SendInput
     if (
       e.key === "Shift" &&
       lastKeyMetaRef.current &&
@@ -662,12 +765,14 @@ export function useTypingTest(settings: TestSettings): UseTypingTestApi {
 
   const restart = useCallback(() => {
     resetInternal(buildFreshWords());
+    void fetchSignedSession();
     requestAnimationFrame(() => inputRef.current?.focus());
-  }, [resetInternal, buildFreshWords]);
+  }, [resetInternal, buildFreshWords, fetchSignedSession]);
 
   useEffect(() => {
     return () => {
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
+      if (keyHighlightTimerRef.current) clearTimeout(keyHighlightTimerRef.current);
     };
   }, []);
 
@@ -681,10 +786,13 @@ export function useTypingTest(settings: TestSettings): UseTypingTestApi {
     pendingHint,
     romanBuffer,
     detectedPipeline,
+    activeKeyCode,
+    sessionToken,
     comparedCurrentWord,
     liveStats,
     result,
     inputRef,
+    getKeystrokeDeltas: () => [...keystrokeDeltasRef.current],
     handleKeyDown,
     handleKeyUp,
     handleInput,
@@ -694,14 +802,4 @@ export function useTypingTest(settings: TestSettings): UseTypingTestApi {
     restart,
     locale,
   };
-}
-
-export function useFlatComparison(
-  targetGraphemesFlat: string[],
-  typedGraphemesFlat: string[]
-) {
-  return useMemo(
-    () => getComparedChars(targetGraphemesFlat, typedGraphemesFlat),
-    [targetGraphemesFlat, typedGraphemesFlat]
-  );
 }

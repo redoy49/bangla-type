@@ -1,9 +1,11 @@
 export type Language = "english" | "bangla";
 export type KeyboardMode = "english" | "avro" | "bijoy";
-export type TestMode = "time" | "words" | "practice" | "custom";
-export type Duration = 15 | 30 | 60;
+export type TestMode = "time" | "words" | "passage" | "daily" | "practice" | "custom";
+export type Duration = 15 | 30 | 60 | 180 | 300;
 export type WordCount = 10 | 25 | 50 | 100;
 export type BanglaCategory = "general" | "formal" | "exam" | "journalism" | "casual";
+export type BanglaFont = "noto" | "siliguri" | "serif";
+export type TextSize = "md" | "lg" | "xl";
 export type Theme = "dark" | "light";
 
 export type InputPipelineSource =
@@ -22,7 +24,12 @@ export interface TestSettings {
   category: BanglaCategory;
   customText: string;
   soundEnabled: boolean;
+  soundVolume?: number;
+  muteErrorTone?: boolean;
   examMode?: boolean;
+  banglaFont?: BanglaFont;
+  textSize?: TextSize;
+  ghostCaret?: boolean;
 }
 
 export interface TestHistoryEntry {
