@@ -48,7 +48,7 @@ export default function Header() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-border/70 bg-bg/75 backdrop-blur-md backdrop-saturate-150">
-      <div className="max-w-5xl mx-auto flex items-center justify-between px-6 py-3.5">
+      <div className="max-w-7xl mx-auto flex items-center justify-between px-6 py-3.5">
         <Link href="/" className="flex items-center gap-2.5 text-lg font-bold tracking-tight">
           <BanglaTypeLogo />
           <span>

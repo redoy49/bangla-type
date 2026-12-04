@@ -12,6 +12,7 @@ import KeymapGuide from "@/components/typing/KeymapGuide";
 import SoundToggle from "@/components/ui/SoundToggle";
 import AdSlot from "@/components/ads/AdSlot";
 import { calculateSkillScore, getSkillLevel } from "@/lib/skillScore";
+import { preloadSoundPack } from "@/lib/sound";
 import {
   getPersonalBest,
   loadHistory,
@@ -59,6 +60,10 @@ export default function HomePage() {
   useEffect(() => {
     if (hydrated) saveSettings(settings);
   }, [settings, hydrated]);
+
+  useEffect(() => {
+    if (settings.soundEnabled) preloadSoundPack();
+  }, [settings.soundEnabled]);
 
   const test = useTypingTest(settings);
 
@@ -116,7 +121,7 @@ export default function HomePage() {
   const locked = test.status === "running";
 
   return (
-    <div className="flex-1 flex flex-col max-w-5xl w-full mx-auto px-6 py-8 gap-6">
+    <div className="flex-1 flex flex-col max-w-7xl w-full mx-auto px-6 py-8 gap-6">
       <motion.div
         initial={{ opacity: 0, y: 6 }}
         animate={{ opacity: 1, y: 0 }}

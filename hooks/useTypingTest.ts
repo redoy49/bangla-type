@@ -309,7 +309,7 @@ export function useTypingTest(settings: TestSettings): UseTypingTestApi {
       const isError =
         lastIdx >= 0 && (lastIdx >= target.length || typedG[lastIdx] !== target[lastIdx]);
       if (isError) playErrorTone();
-      else playKeyClick();
+      else playKeyClick(lastKeyMetaRef.current?.code);
     },
     [settings.soundEnabled, wordGraphemes, locale]
   );
