@@ -1,0 +1,278 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #0a0a0a;
+  --tray: #0d0d0f;
+  --tray-border: #222226;
+  --surface: #141417;
+  --surface-2: #1f1f24;
+  --border: #2a2a2f;
+  --text: #f2f2f2;
+  --text-dim: #9a9a9a;
+  --text-faint: #5c5c5c;
+  --accent: #d97757;
+  --accent-hover: #e28b6d;
+  --accent-contrast: #fffaf7;
+  --danger: #f87171;
+  --grad-edge-start: rgba(255, 255, 255, 0.16);
+  --grad-edge-mid: rgba(255, 255, 255, 0.04);
+  --grad-edge-accent: rgba(217, 119, 87, 0.42);
+}
+
+:root.light {
+  --bg: #faf9f7;
+  --tray: #f1ede8;
+  --tray-border: #e2ddd6;
+  --surface: #ffffff;
+  --surface-2: #f5f2ee;
+  --border: #e5e0da;
+  --text: #201c1a;
+  --text-dim: #6b6560;
+  --text-faint: #a8a096;
+  --accent: #c1633c;
+  --accent-hover: #ad5733;
+  --accent-contrast: #fffaf7;
+  --danger: #dc2626;
+  --grad-edge-start: rgba(32, 28, 26, 0.14);
+  --grad-edge-mid: rgba(32, 28, 26, 0.04);
+  --grad-edge-accent: rgba(193, 99, 60, 0.35);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-tray: var(--tray);
+  --color-tray-border: var(--tray-border);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-border: var(--border);
+  --color-text: var(--text);
+  --color-text-dim: var(--text-dim);
+  --color-text-faint: var(--text-faint);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-contrast: var(--accent-contrast);
+  --color-danger: var(--danger);
+  --font-mono: var(--font-geist-mono);
+  --font-bangla: var(--font-bangla);
+  --font-bangla-siliguri: var(--font-bangla-siliguri);
+  --font-bangla-serif: var(--font-bangla-serif);
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+}
+
+/* Tactile recessed hardware tray + sharp 1px gradient inner frame */
+.tray-recessed {
+  padding: 6px;
+  border-radius: 16px;
+  background: var(--tray);
+  border: 1px solid var(--tray-border);
+}
+
+.border-gradient-1px {
+  position: relative;
+  border: 1px solid transparent;
+  background-clip: padding-box;
+}
+
+.border-gradient-1px::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(
+    135deg,
+    var(--grad-edge-start),
+    var(--grad-edge-mid) 55%,
+    var(--grad-edge-accent)
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* Pointer-tracked Gradient Border Flashlight (enabled on hover) */
+.flashlight-tray {
+  --mx: -200px;
+  --my: -200px;
+  position: relative;
+}
+
+.flashlight-tray::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: radial-gradient(
+    220px circle at var(--mx) var(--my),
+    rgba(217, 119, 87, 0.55),
+    transparent 70%
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 200ms ease-out;
+}
+
+.flashlight-tray:hover::after {
+  opacity: 1;
+}
+
+/* CSS Containment for complex interactive widgets to protect typing INP */
+.isolated-widget {
+  contain: layout style paint;
+}
+
+/* Native [popover] & <dialog> top-layer motion + polyfill fallback */
+@supports not selector(:popover-open) {
+  [popover]:not(.\:popover-open) {
+    display: none;
+  }
+}
+
+.mwg-popover {
+  margin: 0;
+  inset: auto;
+  opacity: 0;
+  transform: translateY(-4px);
+  transition:
+    opacity 160ms ease-out,
+    transform 160ms cubic-bezier(0.16, 1, 0.3, 1),
+    display 160ms,
+    overlay 160ms;
+  transition-behavior: allow-discrete;
+}
+
+.mwg-popover:is(:popover-open, .\:popover-open) {
+  display: block;
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@starting-style {
+  .mwg-popover:is(:popover-open, .\:popover-open) {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+.mwg-dialog {
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity 200ms ease-out,
+    transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    display 200ms,
+    overlay 200ms;
+  transition-behavior: allow-discrete;
+}
+
+.mwg-dialog[open] {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@starting-style {
+  .mwg-dialog[open] {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.mwg-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(4px);
+}
+
+/* Responsive Data Table (@container stacked mobile cards + sticky headers) */
+.responsive-table-wrap {
+  overflow: auto;
+  max-inline-size: 100%;
+  max-block-size: min(560px, 75vh);
+  container-type: inline-size;
+}
+
+.responsive-table-wrap table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.responsive-table-wrap thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  background: var(--surface);
+}
+
+@container (width < 600px) {
+  .responsive-table-wrap table,
+  .responsive-table-wrap thead,
+  .responsive-table-wrap tbody,
+  .responsive-table-wrap tr,
+  .responsive-table-wrap th,
+  .responsive-table-wrap td {
+    display: block;
+  }
+
+  .responsive-table-wrap thead {
+    display: none;
+  }
+
+  .responsive-table-wrap tbody tr {
+    margin: 10px 12px;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface-2);
+  }
+
+  .responsive-table-wrap tbody th,
+  .responsive-table-wrap tbody td {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 0;
+    border: 0;
+  }
+
+  .responsive-table-wrap tbody td[data-label]::before,
+  .responsive-table-wrap tbody th[data-label]::before {
+    content: attr(data-label);
+    font-family: var(--font-geist-mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-faint);
+  }
+}
+
+@keyframes caret-blink {
+  0%, 45% { opacity: 1; }
+  55%, 100% { opacity: 0; }
+}
+
+.animate-caret-blink {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: caret-blink 1.05s ease-in-out infinite;
+    animation-delay: 0.4s;
+  }
+}
+
+@keyframes slide-reveal {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-result-reveal {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: slide-reveal 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+}
