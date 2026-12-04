@@ -53,6 +53,10 @@
   --color-accent-contrast: var(--accent-contrast);
   --color-danger: var(--danger);
   --font-mono: var(--font-geist-mono);
+  --font-english-roboto-mono: var(--font-english-roboto-mono);
+  --font-english-jetbrains: var(--font-english-jetbrains);
+  --font-english-roboto: var(--font-english-roboto);
+  --font-bangla-solaimani: var(--font-bangla-solaimani);
   --font-bangla: var(--font-bangla);
   --font-bangla-siliguri: var(--font-bangla-siliguri);
   --font-bangla-serif: var(--font-bangla-serif);
@@ -61,6 +65,17 @@
 body {
   background: var(--bg);
   color: var(--text);
+}
+
+/* Visually stable font swap & mixed Bangla/Latin sizing */
+.typing-stage {
+  font-size-adjust: from-font;
+}
+
+@supports not (font-size-adjust: from-font) {
+  .typing-stage {
+    line-height: 1.85;
+  }
 }
 
 /* Tactile recessed hardware tray + sharp 1px gradient inner frame */

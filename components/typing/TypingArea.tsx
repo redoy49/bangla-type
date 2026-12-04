@@ -7,19 +7,14 @@ import {
   type SmoothCaretHandle,
 } from "@/components/typing/Caret";
 import { compareGraphemes, splitGraphemes, type CharState } from "@/lib/engines/graphemeEngine";
-import type { BanglaFont, CaretStyle, TextSize } from "@/lib/types";
+import { resolveTypingFontFamily } from "@/lib/fonts";
+import type { BanglaFont, CaretStyle, EnglishFont, TextSize } from "@/lib/types";
 
 const STATE_CLASS: Record<CharState, string> = {
   pending: "text-text-faint",
   correct: "text-text",
   incorrect: "text-danger underline decoration-danger/70",
   extra: "text-danger/80",
-};
-
-const FONT_VAR: Record<BanglaFont, string> = {
-  noto: "var(--font-bangla)",
-  siliguri: "var(--font-bangla-siliguri)",
-  serif: "var(--font-bangla-serif)",
 };
 
 const SIZE_CLASS: Record<TextSize, string> = {
@@ -91,6 +86,7 @@ interface TypingAreaProps {
   running: boolean;
   ghostWpm?: number | null;
   banglaFont?: BanglaFont;
+  englishFont?: EnglishFont;
   textSize?: TextSize;
   caretStyle?: CaretStyle;
   inputRef: React.RefObject<HTMLInputElement | null>;
@@ -146,7 +142,8 @@ export default function TypingArea({
   disabled,
   running,
   ghostWpm,
-  banglaFont = "noto",
+  banglaFont = "solaimani",
+  englishFont = "roboto-mono",
   textSize = "lg",
   caretStyle = "line",
   inputRef,
@@ -200,7 +197,7 @@ export default function TypingArea({
     if (!track) return;
     const measured = parseFloat(getComputedStyle(track).lineHeight);
     if (!Number.isNaN(measured)) setLineHeight(measured);
-  }, [locale, banglaFont, textSize]);
+  }, [locale, banglaFont, englishFont, textSize]);
 
   useLayoutEffect(() => {
     const track = trackRef.current;
@@ -263,6 +260,9 @@ export default function TypingArea({
     ghostPos.wordIdx,
     ghostPos.charIdx,
     locale,
+    banglaFont,
+    englishFont,
+    textSize,
     lineHeight,
     disabled,
     caretStyle,
@@ -278,12 +278,18 @@ export default function TypingArea({
       <div className="tray-recessed relative">
         <div
           onClick={() => inputRef.current?.focus({ preventScroll: true })}
-          className={`border-gradient-1px relative select-none cursor-text rounded-[11px] bg-surface/90 p-6 font-medium focus-within:bg-surface transition-colors ${
+          className={`typing-stage border-gradient-1px relative select-none cursor-text rounded-[11px] bg-surface/90 p-6 font-medium focus-within:bg-surface transition-colors ${
             SIZE_CLASS[textSize]
           } ${
             locale === "bn" ? "tracking-normal leading-[1.85]" : "tracking-wide leading-relaxed"
           } ${disabled ? "opacity-60" : ""}`}
-          style={{ fontFamily: locale === "bn" ? FONT_VAR[banglaFont] : "var(--font-mono)" }}
+          style={{
+            fontFamily: resolveTypingFontFamily(
+              locale === "bn" ? "bangla" : "english",
+              banglaFont,
+              englishFont
+            ),
+          }}
         >
           <div
             className="relative overflow-hidden"

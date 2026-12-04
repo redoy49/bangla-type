@@ -2,9 +2,13 @@ import type { Metadata } from "next";
 import {
   Geist_Mono,
   Hind_Siliguri,
+  JetBrains_Mono,
   Noto_Sans_Bengali,
   Noto_Serif_Bengali,
+  Roboto,
+  Roboto_Mono,
 } from "next/font/google";
+import localFont from "next/font/local";
 import Script from "next/script";
 import "./globals.css";
 import ThemeProvider from "@/components/ThemeProvider";
@@ -15,6 +19,33 @@ const ADSENSE_CLIENT_ID = process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID;
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+});
+
+const robotoMono = Roboto_Mono({
+  variable: "--font-english-roboto-mono",
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  variable: "--font-english-jetbrains",
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+});
+
+const robotoSans = Roboto({
+  variable: "--font-english-roboto",
+  subsets: ["latin"],
+  weight: ["400", "500", "700"],
+});
+
+const solaimanLipi = localFont({
+  src: [
+    { path: "../public/fonts/SolaimanLipi_22-02-2012.ttf", weight: "400", style: "normal" },
+    { path: "../public/fonts/SolaimanLipi_Bold_10-03-12.ttf", weight: "700", style: "normal" },
+  ],
+  variable: "--font-bangla-solaimani",
+  display: "swap",
 });
 
 const notoBengali = Noto_Sans_Bengali({
@@ -46,7 +77,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${geistMono.variable} ${notoBengali.variable} ${hindSiliguri.variable} ${notoSerifBengali.variable} h-full antialiased`}
+      className={`${geistMono.variable} ${robotoMono.variable} ${jetbrainsMono.variable} ${robotoSans.variable} ${solaimanLipi.variable} ${notoBengali.variable} ${hindSiliguri.variable} ${notoSerifBengali.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-bg text-text">
         <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">

@@ -15,6 +15,7 @@ import CaretControl from "@/components/typing/CaretControl";
 import SoundToggle from "@/components/ui/SoundToggle";
 import AdSlot from "@/components/ads/AdSlot";
 import { calculateSkillScore, getSkillLevel } from "@/lib/skillScore";
+import { BANGLA_FONT_OPTIONS, ENGLISH_FONT_OPTIONS } from "@/lib/fonts";
 import { preloadSoundPack, setSoundOptions } from "@/lib/sound";
 import {
   getPersonalBest,
@@ -27,6 +28,7 @@ import {
 import type {
   BanglaFont,
   CaretStyle,
+  EnglishFont,
   InputPipelineSource,
   TestHistoryEntry,
   TestSettings,
@@ -52,7 +54,8 @@ const DEFAULT_SETTINGS: TestSettings = {
   soundEnabled: true,
   soundVolume: 0.75,
   muteErrorTone: false,
-  banglaFont: "noto",
+  banglaFont: "solaimani",
+  englishFont: "roboto-mono",
   textSize: "lg",
   ghostCaret: true,
   caretStyle: "line",
@@ -225,7 +228,8 @@ export default function HomePage() {
             disabled={false}
             running={locked}
             ghostWpm={ghostWpm}
-            banglaFont={settings.banglaFont ?? "noto"}
+            banglaFont={settings.banglaFont ?? "solaimani"}
+            englishFont={settings.englishFont ?? "roboto-mono"}
             textSize={settings.textSize ?? "lg"}
             caretStyle={settings.caretStyle ?? "line"}
             inputRef={test.inputRef}
@@ -282,11 +286,11 @@ export default function HomePage() {
             </div>
 
             <div className="flex flex-wrap items-center gap-1.5">
-              {settings.language === "bangla" && (
+              {settings.language === "bangla" ? (
                 <select
                   aria-label="Bangla Font"
                   disabled={locked}
-                  value={settings.banglaFont ?? "noto"}
+                  value={settings.banglaFont ?? "solaimani"}
                   onChange={(e) =>
                     setSettings((prev) => ({
                       ...prev,
@@ -295,9 +299,30 @@ export default function HomePage() {
                   }
                   className="px-2 py-1 rounded-md border border-border bg-surface-2/60 text-text-dim outline-none cursor-pointer disabled:opacity-40"
                 >
-                  <option value="noto">Noto Sans</option>
-                  <option value="siliguri">Hind Siliguri</option>
-                  <option value="serif">Noto Serif</option>
+                  {BANGLA_FONT_OPTIONS.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <select
+                  aria-label="English Font"
+                  disabled={locked}
+                  value={settings.englishFont ?? "roboto-mono"}
+                  onChange={(e) =>
+                    setSettings((prev) => ({
+                      ...prev,
+                      englishFont: e.target.value as EnglishFont,
+                    }))
+                  }
+                  className="px-2 py-1 rounded-md border border-border bg-surface-2/60 text-text-dim outline-none cursor-pointer disabled:opacity-40"
+                >
+                  {ENGLISH_FONT_OPTIONS.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ))}
                 </select>
               )}
 
