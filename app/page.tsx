@@ -231,7 +231,7 @@ export default function HomePage() {
             <div className="flex flex-wrap items-center gap-2">
               {settings.language === "bangla" ? (
                 <>
-                  <span className="px-2 py-0.5 rounded-md bg-surface-2/70 border border-border text-text-dim">
+                  <span className="px-3 py-1 rounded-full bg-surface-2/70 border border-border text-text-dim">
                     {PIPELINE_LABEL[test.detectedPipeline]}
                   </span>
                   {settings.keyboardMode === "avro" && test.romanBuffer && (
@@ -265,7 +265,7 @@ export default function HomePage() {
                 type="button"
                 disabled={creatingRace || locked}
                 onClick={handleStartRace}
-                className="flex items-center gap-1 px-2.5 py-0.5 rounded-md border border-border bg-surface-2/60 text-text-dim hover:text-accent hover:border-accent/40 transition-colors cursor-pointer disabled:opacity-40"
+                className="flex items-center gap-1.5 px-3 py-1 rounded-full border border-border bg-surface-2/60 text-text-dim hover:text-accent hover:border-accent/40 transition-colors cursor-pointer disabled:opacity-40"
               >
                 <LuSwords size={12} />
                 {creatingRace ? "Creating…" : "1v1 Race"}
@@ -283,7 +283,7 @@ export default function HomePage() {
                     textSize: e.target.value as TextSize,
                   }))
                 }
-                className="px-2 py-1 rounded-md border border-border bg-surface-2/60 text-text-dim outline-none cursor-pointer disabled:opacity-40"
+                className="px-3 py-1 rounded-full border border-border bg-surface-2/60 text-text-dim outline-none cursor-pointer disabled:opacity-40"
               >
                 <option value="md">M</option>
                 <option value="lg">L</option>
@@ -307,7 +307,7 @@ export default function HomePage() {
                   }))
                 }
                 title="Ghost Caret — races against your Personal Best WPM once you complete 1 test in this layout"
-                className={`flex items-center gap-1 px-2 py-1 rounded-md border transition-colors cursor-pointer disabled:opacity-40 ${
+                className={`flex items-center gap-1.5 px-3 py-1 rounded-full border transition-colors cursor-pointer disabled:opacity-40 ${
                   settings.ghostCaret !== false
                     ? "border-accent/40 bg-accent/10 text-accent"
                     : "border-border bg-surface-2/60 text-text-dim"
@@ -320,7 +320,7 @@ export default function HomePage() {
               <button
                 type="button"
                 onClick={() => setShowLiveDeck((v) => !v)}
-                className={`flex items-center gap-1 px-2.5 py-1 rounded-md border transition-colors cursor-pointer ${
+                className={`flex items-center gap-1.5 px-3 py-1 rounded-full border transition-colors cursor-pointer ${
                   showLiveDeck
                     ? "border-accent/40 bg-accent/10 text-accent"
                     : "border-border bg-surface-2/60 text-text-dim hover:text-text"
@@ -334,7 +334,7 @@ export default function HomePage() {
                 <button
                   type="button"
                   onClick={() => setShowKeymap((v) => !v)}
-                  className="flex items-center gap-1 px-2.5 py-1 rounded-md border border-border bg-surface-2/60 text-text-dim hover:text-text transition-colors cursor-pointer"
+                  className="flex items-center gap-1.5 px-3 py-1 rounded-full border border-border bg-surface-2/60 text-text-dim hover:text-text transition-colors cursor-pointer"
                 >
                   {showKeymap ? "Hide keymap" : "Keymap"}
                 </button>
