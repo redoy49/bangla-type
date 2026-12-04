@@ -7,7 +7,7 @@ import {
   type SmoothCaretHandle,
 } from "@/components/typing/Caret";
 import { compareGraphemes, splitGraphemes, type CharState } from "@/lib/engines/graphemeEngine";
-import type { BanglaFont, CaretSpeed, CaretStyle, TextSize } from "@/lib/types";
+import type { BanglaFont, CaretStyle, TextSize } from "@/lib/types";
 
 const STATE_CLASS: Record<CharState, string> = {
   pending: "text-text-faint",
@@ -92,7 +92,6 @@ interface TypingAreaProps {
   ghostWpm?: number | null;
   banglaFont?: BanglaFont;
   textSize?: TextSize;
-  caretSpeed?: CaretSpeed;
   caretStyle?: CaretStyle;
   inputRef: React.RefObject<HTMLInputElement | null>;
   onKeyDown: (e: React.KeyboardEvent<HTMLInputElement>) => void;
@@ -149,7 +148,6 @@ export default function TypingArea({
   ghostWpm,
   banglaFont = "noto",
   textSize = "lg",
-  caretSpeed = "medium",
   caretStyle = "line",
   inputRef,
   onKeyDown,
@@ -267,7 +265,6 @@ export default function TypingArea({
     locale,
     lineHeight,
     disabled,
-    caretSpeed,
     caretStyle,
     inputRef,
   ]);
@@ -320,10 +317,9 @@ export default function TypingArea({
                 className="pointer-events-none absolute top-0 left-0 w-4 opacity-0 outline-none border-0 bg-transparent p-0 m-0"
               />
 
-              {/* Ghost PB Pacer Caret (shares smooth kinematics + line-wrap snap) */}
+              {/* Ghost PB Pacer Caret (shares smooth Spring kinematics + line-wrap snap) */}
               <SmoothCaretOverlay
                 ref={ghostCaretRef}
-                speed={caretSpeed}
                 styleMode={caretStyle}
                 variant="ghost"
               />
@@ -331,7 +327,6 @@ export default function TypingArea({
               {/* Active Typing Caret */}
               <SmoothCaretOverlay
                 ref={primaryCaretRef}
-                speed={caretSpeed}
                 styleMode={caretStyle}
                 variant="primary"
               />

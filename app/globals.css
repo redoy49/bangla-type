@@ -266,41 +266,10 @@ body {
   }
 }
 
-/* Smooth Caret modes & zero-reflow idle-only blink */
+/* Smooth Caret zero-reflow idle-only blink & opacity transition */
 .caret-idle-blink {
   @media (prefers-reduced-motion: no-preference) {
     animation: caret-blink 1.05s ease-in-out infinite;
-  }
-}
-
-.caret-glide-off {
-  transition: none;
-}
-
-.caret-glide-fast {
-  transition: opacity 90ms ease-out;
-  @media (prefers-reduced-motion: no-preference) {
-    transition: transform 45ms linear, width 45ms linear, opacity 90ms ease-out;
-  }
-}
-
-.caret-glide-medium {
-  transition: opacity 100ms ease-out;
-  @media (prefers-reduced-motion: no-preference) {
-    transition:
-      transform 78ms cubic-bezier(0.22, 1, 0.36, 1),
-      width 78ms cubic-bezier(0.22, 1, 0.36, 1),
-      opacity 100ms ease-out;
-  }
-}
-
-.caret-glide-slow {
-  transition: opacity 120ms ease-out;
-  @media (prefers-reduced-motion: no-preference) {
-    transition:
-      transform 125ms cubic-bezier(0.16, 1, 0.3, 1),
-      width 125ms cubic-bezier(0.16, 1, 0.3, 1),
-      opacity 120ms ease-out;
   }
 }
 

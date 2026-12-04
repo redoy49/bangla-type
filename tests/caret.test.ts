@@ -1,17 +1,7 @@
 import { describe, it, expect } from "vitest";
-import { CARET_PRESETS, shouldSnapLineWrap, stepCaretSpring } from "../lib/caretPhysics";
+import { shouldSnapLineWrap, stepCaretSpring } from "../lib/caretPhysics";
 
-describe("Smooth Caret kinematics", () => {
-  it("exposes all 5 presets in expected order", () => {
-    expect(CARET_PRESETS.map((p) => p.value)).toEqual([
-      "off",
-      "fast",
-      "medium",
-      "slow",
-      "spring",
-    ]);
-  });
-
+describe("Fixed Spring Caret kinematics", () => {
   it("snaps only when vertical delta crosses line-wrap threshold", () => {
     expect(shouldSnapLineWrap(24, 25)).toBe(false);
     expect(shouldSnapLineWrap(24, 28)).toBe(false);

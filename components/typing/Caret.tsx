@@ -2,7 +2,7 @@
 
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
 import { shouldSnapLineWrap, stepCaretSpring, type CaretSpringState } from "@/lib/caretPhysics";
-import type { CaretSpeed, CaretStyle } from "@/lib/types";
+import type { CaretStyle } from "@/lib/types";
 
 /**
  * Zero-width inline anchor placed inside the character flow so TypingArea can
@@ -32,18 +32,9 @@ export interface SmoothCaretHandle {
 }
 
 interface SmoothCaretOverlayProps {
-  speed: CaretSpeed;
   styleMode: CaretStyle;
   variant?: "primary" | "ghost";
 }
-
-const SPEED_CLASS: Record<CaretSpeed, string> = {
-  off: "caret-glide-off",
-  fast: "caret-glide-fast",
-  medium: "caret-glide-medium",
-  slow: "caret-glide-slow",
-  spring: "caret-glide-spring",
-};
 
 function prefersReducedMotion(): boolean {
   return (
@@ -53,16 +44,15 @@ function prefersReducedMotion(): boolean {
 }
 
 /**
- * GPU-composited caret overlay supporting 5 motion presets (Off, Fast, Medium,
- * Slow, 60fps Momentum Spring) and 2 shapes (Line |, Underline _) with zero
- * forced reflows (`offsetWidth`) and clean vertical line-wrap snapping.
+ * GPU-composited continuous-momentum Spring caret overlay supporting
+ * Line (|) and Underline (_) shapes with zero forced reflows and clean
+ * vertical line-wrap snapping.
  */
 export const SmoothCaretOverlay = forwardRef<SmoothCaretHandle, SmoothCaretOverlayProps>(
-  function SmoothCaretOverlay({ speed, styleMode, variant = "primary" }, ref) {
+  function SmoothCaretOverlay({ styleMode, variant = "primary" }, ref) {
     const elRef = useRef<HTMLSpanElement>(null);
     const hasPosRef = useRef(false);
     const lastYRef = useRef(0);
-    const snapRafRef = useRef<number | null>(null);
     const springRafRef = useRef<number | null>(null);
     const idleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -79,17 +69,9 @@ export const SmoothCaretOverlay = forwardRef<SmoothCaretHandle, SmoothCaretOverl
       }
     };
 
-    const stopSnapRestore = () => {
-      if (snapRafRef.current !== null) {
-        cancelAnimationFrame(snapRafRef.current);
-        snapRafRef.current = null;
-      }
-    };
-
     useEffect(() => {
       return () => {
         stopSpring();
-        stopSnapRestore();
         if (idleTimerRef.current) clearTimeout(idleTimerRef.current);
       };
     }, []);
@@ -116,8 +98,7 @@ export const SmoothCaretOverlay = forwardRef<SmoothCaretHandle, SmoothCaretOverl
 
           const reduceMotion = prefersReducedMotion();
           const lineWrapped = shouldSnapLineWrap(lastYRef.current, visualY);
-          const shouldSnap =
-            !hasPosRef.current || lineWrapped || reduceMotion || speed === "off";
+          const shouldSnap = !hasPosRef.current || lineWrapped || reduceMotion;
 
           lastYRef.current = visualY;
 
@@ -131,75 +112,53 @@ export const SmoothCaretOverlay = forwardRef<SmoothCaretHandle, SmoothCaretOverl
 
           if (shouldSnap) {
             stopSpring();
-            stopSnapRestore();
             springStateRef.current = { x: visualX, vx: 0, width: visualW, vw: 0 };
             springGoalRef.current = { x: visualX, y: visualY, width: visualW, height: visualH };
-
-            el.style.transition = "none";
             el.style.transform = `translate3d(${visualX}px, ${visualY}px, 0)`;
             el.style.width = `${visualW}px`;
             el.style.height = `${visualH}px`;
             el.style.opacity = "1";
-
-            // Restore CSS glide on a subsequent frame cleanly without synchronous offsetWidth reflow
-            snapRafRef.current = requestAnimationFrame(() => {
-              snapRafRef.current = requestAnimationFrame(() => {
-                if (elRef.current) elRef.current.style.transition = "";
-                snapRafRef.current = null;
-              });
-            });
             return;
           }
 
-          if (speed === "spring") {
-            springGoalRef.current = { x: visualX, y: visualY, width: visualW, height: visualH };
-            el.style.height = `${visualH}px`;
-            el.style.opacity = "1";
-
-            if (springRafRef.current === null) {
-              lastFrameAtRef.current = performance.now();
-              const tick = (now: number) => {
-                const node = elRef.current;
-                if (!node) {
-                  springRafRef.current = null;
-                  return;
-                }
-                const dt = (now - lastFrameAtRef.current) / 1000;
-                lastFrameAtRef.current = now;
-
-                const goal = springGoalRef.current;
-                const { next, settled } = stepCaretSpring(
-                  springStateRef.current,
-                  goal.x,
-                  goal.width,
-                  dt
-                );
-                springStateRef.current = next;
-
-                node.style.transform = `translate3d(${next.x.toFixed(2)}px, ${goal.y.toFixed(2)}px, 0)`;
-                node.style.width = `${next.width.toFixed(2)}px`;
-
-                if (settled) {
-                  springRafRef.current = null;
-                } else {
-                  springRafRef.current = requestAnimationFrame(tick);
-                }
-              };
-              springRafRef.current = requestAnimationFrame(tick);
-            }
-            return;
-          }
-
-          stopSpring();
-          springStateRef.current = { x: visualX, vx: 0, width: visualW, vw: 0 };
           springGoalRef.current = { x: visualX, y: visualY, width: visualW, height: visualH };
-          el.style.transform = `translate3d(${visualX}px, ${visualY}px, 0)`;
-          el.style.width = `${visualW}px`;
           el.style.height = `${visualH}px`;
           el.style.opacity = "1";
+
+          if (springRafRef.current === null) {
+            lastFrameAtRef.current = performance.now();
+            const tick = (now: number) => {
+              const node = elRef.current;
+              if (!node) {
+                springRafRef.current = null;
+                return;
+              }
+              const dt = (now - lastFrameAtRef.current) / 1000;
+              lastFrameAtRef.current = now;
+
+              const goal = springGoalRef.current;
+              const { next, settled } = stepCaretSpring(
+                springStateRef.current,
+                goal.x,
+                goal.width,
+                dt
+              );
+              springStateRef.current = next;
+
+              node.style.transform = `translate3d(${next.x.toFixed(2)}px, ${goal.y.toFixed(2)}px, 0)`;
+              node.style.width = `${next.width.toFixed(2)}px`;
+
+              if (settled) {
+                springRafRef.current = null;
+              } else {
+                springRafRef.current = requestAnimationFrame(tick);
+              }
+            };
+            springRafRef.current = requestAnimationFrame(tick);
+          }
         },
       }),
-      [speed, styleMode, variant]
+      [styleMode, variant]
     );
 
     const toneClass =
@@ -211,7 +170,7 @@ export const SmoothCaretOverlay = forwardRef<SmoothCaretHandle, SmoothCaretOverl
       <span
         ref={elRef}
         aria-hidden
-        className={`pointer-events-none absolute top-0 left-0 rounded-full will-change-transform ${SPEED_CLASS[speed]} ${toneClass}`}
+        className={`pointer-events-none absolute top-0 left-0 rounded-full will-change-transform caret-glide-spring ${toneClass}`}
         style={{ opacity: 0, width: 2, height: 24 }}
       />
     );

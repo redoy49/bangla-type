@@ -6,7 +6,6 @@ export type WordCount = 10 | 25 | 50 | 100;
 export type BanglaCategory = "general" | "formal" | "exam" | "journalism" | "casual";
 export type BanglaFont = "noto" | "siliguri" | "serif";
 export type TextSize = "md" | "lg" | "xl";
-export type CaretSpeed = "off" | "fast" | "medium" | "slow" | "spring";
 export type CaretStyle = "line" | "underline";
 export type Theme = "dark" | "light";
 
@@ -32,7 +31,6 @@ export interface TestSettings {
   banglaFont?: BanglaFont;
   textSize?: TextSize;
   ghostCaret?: boolean;
-  caretSpeed?: CaretSpeed;
   caretStyle?: CaretStyle;
 }
 

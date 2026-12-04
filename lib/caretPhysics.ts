@@ -1,20 +1,3 @@
-import type { CaretSpeed } from "@/lib/types";
-
-export interface CaretPresetMeta {
-  value: CaretSpeed;
-  label: string;
-  durationMs: number;
-  hint: string;
-}
-
-export const CARET_PRESETS: CaretPresetMeta[] = [
-  { value: "off", label: "Off", durationMs: 0, hint: "0ms instant snap" },
-  { value: "fast", label: "Fast", durationMs: 45, hint: "45ms crisp glide" },
-  { value: "medium", label: "Medium", durationMs: 78, hint: "78ms Monkeytype fluid" },
-  { value: "slow", label: "Slow", durationMs: 125, hint: "125ms slow liquid" },
-  { value: "spring", label: "Spring", durationMs: 150, hint: "60fps momentum spring" },
-];
-
 export interface CaretSpringState {
   x: number;
   vx: number;

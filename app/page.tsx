@@ -26,7 +26,6 @@ import {
 } from "@/lib/storage";
 import type {
   BanglaFont,
-  CaretSpeed,
   CaretStyle,
   InputPipelineSource,
   TestHistoryEntry,
@@ -56,7 +55,6 @@ const DEFAULT_SETTINGS: TestSettings = {
   banglaFont: "noto",
   textSize: "lg",
   ghostCaret: true,
-  caretSpeed: "medium",
   caretStyle: "line",
 };
 
@@ -229,7 +227,6 @@ export default function HomePage() {
             ghostWpm={ghostWpm}
             banglaFont={settings.banglaFont ?? "noto"}
             textSize={settings.textSize ?? "lg"}
-            caretSpeed={settings.caretSpeed ?? "medium"}
             caretStyle={settings.caretStyle ?? "line"}
             inputRef={test.inputRef}
             onKeyDown={test.handleKeyDown}
@@ -322,11 +319,7 @@ export default function HomePage() {
               </select>
 
               <CaretControl
-                speed={settings.caretSpeed ?? "medium"}
                 styleMode={settings.caretStyle ?? "line"}
-                onSpeedChange={(caretSpeed: CaretSpeed) =>
-                  setSettings((prev) => ({ ...prev, caretSpeed }))
-                }
                 onStyleChange={(caretStyle: CaretStyle) =>
                   setSettings((prev) => ({ ...prev, caretStyle }))
                 }
