@@ -23,7 +23,7 @@ import {
   type LiveStats,
   type TestStatus,
 } from "@/lib/engines/coreEngine";
-import { normalizeText, splitGraphemes } from "@/lib/engines/graphemeEngine";
+import { isValidClusterPrefix, normalizeText, splitGraphemes } from "@/lib/engines/graphemeEngine";
 import {
   playBackspaceClick,
   playErrorTone,
@@ -65,6 +65,7 @@ export interface UseTypingTestApi {
   romanBuffer: string;
   detectedPipeline: InputPipelineSource;
   activeKeyCode: string | null;
+  bijoyEvents: BijoyKeyEvent[];
   sessionToken: string | null;
   comparedCurrentWord: ReturnType<typeof getComparedChars>;
   liveStats: LiveStats;
@@ -105,6 +106,7 @@ export function useTypingTest(
   const [pendingHint, setPendingHint] = useState<string | null>(null);
   const [romanBuffer, setRomanBuffer] = useState("");
   const [activeKeyCode, setActiveKeyCode] = useState<string | null>(null);
+  const [bijoyEvents, setBijoyEvents] = useState<BijoyKeyEvent[]>([]);
   const [sessionToken, setSessionToken] = useState<string | null>(null);
   const [detectedPipeline, setDetectedPipeline] = useState<InputPipelineSource>(() =>
     defaultPipelineForSettings(settings)
@@ -228,6 +230,7 @@ export function useTypingTest(
       setPendingHint(null);
       setRomanBuffer("");
       setActiveKeyCode(null);
+      setBijoyEvents([]);
       setSessionToken(null);
       setResult(null);
       setStatus("idle");
@@ -404,9 +407,15 @@ export function useTypingTest(
       const target = wordGraphemes[currentIndexRef.current] ?? [];
       const typedG = splitGraphemes(nextTyped, locale);
       const lastIdx = typedG.length - 1;
-      const isError =
+      const isMismatch =
         lastIdx >= 0 && (lastIdx >= target.length || typedG[lastIdx] !== target[lastIdx]);
-      if (isError) playErrorTone();
+      const isPartialValid =
+        isMismatch &&
+        locale === "bn" &&
+        lastIdx >= 0 &&
+        lastIdx < target.length &&
+        isValidClusterPrefix(target[lastIdx], typedG[lastIdx]);
+      if (isMismatch && !isPartialValid) playErrorTone();
       else playKeyClick(lastKeyMetaRef.current?.code);
     },
     [settings.soundEnabled, wordGraphemes, locale]
@@ -427,6 +436,7 @@ export function useTypingTest(
     setPendingHint(null);
     setRomanBuffer("");
     bijoyEventsRef.current = [];
+    setBijoyEvents([]);
     clearDomInput();
     setCurrentWordIndex((prev) => prev + 1);
 
@@ -529,6 +539,7 @@ export function useTypingTest(
       }
 
       const assembled = assembleBijoyKeystrokes(bijoyEventsRef.current);
+      setBijoyEvents([...bijoyEventsRef.current]);
 
       if (
         !override &&
@@ -702,6 +713,7 @@ export function useTypingTest(
           setCurrentWordIndex(prevIdx);
           rawInputRef.current = prevRaw;
           bijoyEventsRef.current = prevBijoy;
+          setBijoyEvents([...prevBijoy]);
           if (inputRef.current) {
             inputRef.current.value = prevRaw;
           }
@@ -787,6 +799,7 @@ export function useTypingTest(
     romanBuffer,
     detectedPipeline,
     activeKeyCode,
+    bijoyEvents,
     sessionToken,
     comparedCurrentWord,
     liveStats,

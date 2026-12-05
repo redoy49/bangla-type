@@ -348,6 +348,9 @@ export default function HomePage() {
               activeKeyCode={test.activeKeyCode}
               targetWord={test.words[test.currentWordIndex] ?? ""}
               currentTyped={test.currentTyped}
+              romanBuffer={test.romanBuffer}
+              bijoyEvents={test.bijoyEvents}
+              detectedPipeline={test.detectedPipeline}
             />
           )}
 

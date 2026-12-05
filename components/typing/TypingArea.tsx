@@ -11,6 +11,7 @@ import type { CaretStyle, TextSize } from "@/lib/types";
 
 const STATE_CLASS: Record<CharState, string> = {
   pending: "text-text-faint",
+  partial: "text-text-dim underline decoration-accent/50",
   correct: "text-text",
   incorrect: "text-danger underline decoration-danger/70",
   extra: "text-danger/80",
@@ -56,7 +57,7 @@ const Word = memo(function Word({
   }
 
   const typedGraphemes = splitGraphemes(typed, locale);
-  const compared = compareGraphemes(chars, typedGraphemes);
+  const compared = compareGraphemes(chars, typedGraphemes, isCurrent && locale === "bn");
   const caretIndex = isCurrent ? typedGraphemes.length : -1;
 
   return (

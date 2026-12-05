@@ -13,7 +13,7 @@
  * directly.
  */
 
-export type CharState = "pending" | "correct" | "incorrect" | "extra";
+export type CharState = "pending" | "correct" | "incorrect" | "extra" | "partial";
 
 export interface ComparedChar {
   /** The grapheme cluster itself (target char, or typed char if extra). */
@@ -77,18 +77,94 @@ function fallbackSplit(text: string): string[] {
 }
 
 /**
+ * Expands canonical two-part split vowels (ো -> ে + া, ৌ -> ে + ৗ) and keeps
+ * nukta bases (ড়, ঢ়, য়) atomic for structural prefix checks.
+ */
+function toClusterUnits(cluster: string): string[] {
+  const norm = normalizeText(cluster)
+    .replace(/\u09CB/g, "\u09C7\u09BE")
+    .replace(/\u09CC/g, "\u09C7\u09D7");
+  const chars = Array.from(norm);
+  const units: string[] = [];
+  for (let i = 0; i < chars.length; i++) {
+    if (chars[i] === "\u200D" || chars[i] === "\u200C") continue;
+    if (i + 1 < chars.length && chars[i + 1] === "\u09BC") {
+      units.push(chars[i] + "\u09BC");
+      i++;
+    } else {
+      units.push(chars[i]);
+    }
+  }
+  return units;
+}
+
+const PRE_BASE_KARS = new Set(["ি", "ে", "ৈ"]);
+
+function startsWithUnits(full: string[], prefix: string[]): boolean {
+  if (prefix.length > full.length) return false;
+  for (let i = 0; i < prefix.length; i++) {
+    if (full[i] !== prefix[i]) return false;
+  }
+  return true;
+}
+
+/**
+ * Checks whether an in-progress `typedCluster` is a valid partial step toward
+ * `targetCluster` (e.g. "ব" -> "বা", "কে" -> "কো", "ক"/"ক্ত"/"কি" -> "ক্তি", "ম" -> "র্ম").
+ * Rejects divergent letters or skipped base consonants (e.g. "া" on "বা").
+ */
+export function isValidClusterPrefix(targetCluster: string, typedCluster: string): boolean {
+  if (!typedCluster) return true;
+  if (!targetCluster) return false;
+
+  const targetUnits = toClusterUnits(targetCluster);
+  const typedUnits = toClusterUnits(typedCluster);
+  if (typedUnits.length > targetUnits.length) return false;
+
+  // 1. Direct structural prefix (e.g. "ব"->"বা", "কে"->"কো", "ক"/"ক্"/"ক্ত"->"ক্তি")
+  if (startsWithUnits(targetUnits, typedUnits)) return true;
+
+  // 2. Bijoy early pre-base kar (e.g. "কি" towards "ক্তি", "বে" towards "ব্যো")
+  const typedLast = typedUnits[typedUnits.length - 1];
+  if (PRE_BASE_KARS.has(typedLast)) {
+    const targetStripped = targetUnits.filter((u) => u !== typedLast);
+    if (targetStripped.length < targetUnits.length) {
+      const typedStripped = typedUnits.slice(0, -1);
+      if (startsWithUnits(targetStripped, typedStripped)) return true;
+    }
+  }
+
+  // 3. Bijoy post-consonant Reph (র্ typed after base, e.g. "ম" towards "র্ম", "কি" towards "র্ক"?)
+  if (targetUnits.length >= 3 && targetUnits[0] === "র" && targetUnits[1] === "\u09CD") {
+    const withoutReph = targetUnits.slice(2);
+    if (startsWithUnits(withoutReph, typedUnits)) return true;
+    if (PRE_BASE_KARS.has(typedLast)) {
+      const targetStripped = withoutReph.filter((u) => u !== typedLast);
+      if (targetStripped.length < withoutReph.length && startsWithUnits(targetStripped, typedUnits.slice(0, -1))) {
+        return true;
+      }
+    }
+  }
+
+  return false;
+}
+
+/**
  * Compares typed graphemes against target graphemes, grapheme-by-grapheme.
  *
  * - correct / incorrect: typed[i] vs target[i] for overlapping range
+ * - partial: active last typed grapheme is still building a valid target kar/conjunct
  * - extra: typed longer than target (characters typed past the end)
  * - pending: target characters not yet reached
  */
 export function compareGraphemes(
   targetGraphemes: string[],
-  typedGraphemes: string[]
+  typedGraphemes: string[],
+  allowActivePartial = false
 ): ComparedChar[] {
   const result: ComparedChar[] = [];
   const len = Math.max(targetGraphemes.length, typedGraphemes.length);
+  const activeIdx = typedGraphemes.length - 1;
 
   for (let i = 0; i < len; i++) {
     const target = targetGraphemes[i];
@@ -100,6 +176,8 @@ export function compareGraphemes(
       result.push({ char: target, state: "pending" });
     } else if (typed === target) {
       result.push({ char: target, state: "correct" });
+    } else if (allowActivePartial && i === activeIdx && isValidClusterPrefix(target, typed)) {
+      result.push({ char: target, state: "partial" });
     } else {
       result.push({ char: target, state: "incorrect" });
     }

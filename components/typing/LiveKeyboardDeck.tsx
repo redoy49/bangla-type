@@ -1,8 +1,14 @@
 "use client";
 
 import { memo, useMemo } from "react";
-import { normalizeText, splitGraphemes } from "@/lib/engines/graphemeEngine";
-import type { KeyboardMode } from "@/lib/types";
+import {
+  resolveAvroDeckHint,
+  resolveBijoyDeckHint,
+  type DeckHintState,
+  type KeyHintStep,
+} from "@/lib/engines/banglaKeySequence";
+import type { BijoyKeyEvent } from "@/lib/engines/bijoyEngine";
+import type { InputPipelineSource, KeyboardMode } from "@/lib/types";
 
 interface KeyDef {
   code: string;
@@ -12,6 +18,20 @@ interface KeyDef {
 }
 
 const KEY_ROWS: KeyDef[][] = [
+  [
+    { code: "Digit1", label: "1", bijoyBase: "১" },
+    { code: "Digit2", label: "2", bijoyBase: "২" },
+    { code: "Digit3", label: "3", bijoyBase: "৩" },
+    { code: "Digit4", label: "4", bijoyBase: "৪", bijoyShift: "৳" },
+    { code: "Digit5", label: "5", bijoyBase: "৫" },
+    { code: "Digit6", label: "6", bijoyBase: "৬" },
+    { code: "Digit7", label: "7", bijoyBase: "৭", bijoyShift: "ঁ" },
+    { code: "Digit8", label: "8", bijoyBase: "৮" },
+    { code: "Digit9", label: "9", bijoyBase: "৯" },
+    { code: "Digit0", label: "0", bijoyBase: "০" },
+    { code: "Minus", label: "-" },
+    { code: "Backspace", label: "⌫" },
+  ],
   [
     { code: "KeyQ", label: "Q", bijoyBase: "ঙ", bijoyShift: "ং" },
     { code: "KeyW", label: "W", bijoyBase: "য", bijoyShift: "য়" },
@@ -23,6 +43,9 @@ const KEY_ROWS: KeyDef[][] = [
     { code: "KeyI", label: "I", bijoyBase: "হ", bijoyShift: "ঞ" },
     { code: "KeyO", label: "O", bijoyBase: "গ", bijoyShift: "ঘ" },
     { code: "KeyP", label: "P", bijoyBase: "ড়", bijoyShift: "ঢ়" },
+    { code: "BracketLeft", label: "[" },
+    { code: "BracketRight", label: "]" },
+    { code: "Backslash", label: "\\", bijoyBase: "ৎ", bijoyShift: "ঃ" },
   ],
   [
     { code: "KeyA", label: "A", bijoyBase: "ৃ", bijoyShift: "র্" },
@@ -34,6 +57,7 @@ const KEY_ROWS: KeyDef[][] = [
     { code: "KeyJ", label: "J", bijoyBase: "ক", bijoyShift: "খ" },
     { code: "KeyK", label: "K", bijoyBase: "ত", bijoyShift: "থ" },
     { code: "KeyL", label: "L", bijoyBase: "দ", bijoyShift: "ধ" },
+    { code: "Semicolon", label: ";", bijoyShift: ":" },
   ],
   [
     { code: "ShiftLeft", label: "Shift" },
@@ -44,17 +68,53 @@ const KEY_ROWS: KeyDef[][] = [
     { code: "KeyB", label: "B", bijoyBase: "ন", bijoyShift: "ণ" },
     { code: "KeyN", label: "N", bijoyBase: "স", bijoyShift: "ষ" },
     { code: "KeyM", label: "M", bijoyBase: "ম", bijoyShift: "শ" },
-    { code: "Backspace", label: "⌫" },
+    { code: "Comma", label: "," },
+    { code: "Period", label: "." },
+    { code: "Slash", label: "/", bijoyShift: "?" },
+    { code: "ShiftRight", label: "Shift" },
   ],
 ];
 
-// Reverse lookup for next-key hint in Bijoy mode
-const BIJOY_CHAR_TO_KEY = new Map<string, { code: string; shift: boolean }>();
-for (const row of KEY_ROWS) {
-  for (const k of row) {
-    if (k.bijoyBase) BIJOY_CHAR_TO_KEY.set(normalizeText(k.bijoyBase), { code: k.code, shift: false });
-    if (k.bijoyShift) BIJOY_CHAR_TO_KEY.set(normalizeText(k.bijoyShift), { code: k.code, shift: true });
+function resolveEnglishHint(targetWord: string, currentTyped: string): DeckHintState {
+  if (!targetWord) {
+    return { next: null, clusterLabel: "", clusterSteps: [], activeStepIndex: 0, isTypo: false };
   }
+  if (!targetWord.startsWith(currentTyped)) {
+    return {
+      next: { code: "Backspace", shift: false, keyLabel: "⌫", display: "Backspace" },
+      clusterLabel: targetWord,
+      clusterSteps: [],
+      activeStepIndex: 0,
+      isTypo: true,
+    };
+  }
+  const ch = targetWord[currentTyped.length];
+  if (!ch) {
+    const space: KeyHintStep = { code: "Space", shift: false, keyLabel: "Space", display: "Space" };
+    return { next: space, clusterLabel: "Space", clusterSteps: [space], activeStepIndex: 0, isTypo: false };
+  }
+  const code = /^[a-zA-Z]$/.test(ch)
+    ? `Key${ch.toUpperCase()}`
+    : /^[0-9]$/.test(ch)
+      ? `Digit${ch}`
+      : ch === "."
+        ? "Period"
+        : ch === ","
+          ? "Comma"
+          : ch === "-"
+            ? "Minus"
+            : "";
+  const isUpper = /^[A-Z]$/.test(ch);
+  const nextStep: KeyHintStep | null = code
+    ? { code, shift: isUpper, keyLabel: isUpper ? `Shift+${ch}` : ch.toUpperCase(), display: ch }
+    : null;
+  return {
+    next: nextStep,
+    clusterLabel: ch,
+    clusterSteps: nextStep ? [nextStep] : [],
+    activeStepIndex: 0,
+    isTypo: false,
+  };
 }
 
 interface LiveKeyboardDeckProps {
@@ -62,6 +122,9 @@ interface LiveKeyboardDeckProps {
   activeKeyCode: string | null;
   targetWord: string;
   currentTyped: string;
+  romanBuffer?: string;
+  bijoyEvents?: BijoyKeyEvent[];
+  detectedPipeline?: InputPipelineSource;
 }
 
 const LiveKeyboardDeck = memo(function LiveKeyboardDeck({
@@ -69,68 +132,117 @@ const LiveKeyboardDeck = memo(function LiveKeyboardDeck({
   activeKeyCode,
   targetWord,
   currentTyped,
+  romanBuffer = "",
+  bijoyEvents,
+  detectedPipeline,
 }: LiveKeyboardDeckProps) {
-  const hint = useMemo(() => {
-    if (!targetWord) return null;
+  const hintState = useMemo(() => {
     if (keyboardMode === "english") {
-      const nextChar = targetWord[currentTyped.length];
-      if (!nextChar) return { code: "Space", shift: false };
-      if (/^[a-zA-Z]$/.test(nextChar)) {
-        return { code: `Key${nextChar.toUpperCase()}`, shift: nextChar !== nextChar.toLowerCase() };
-      }
-      return null;
+      return resolveEnglishHint(targetWord, currentTyped);
     }
+    if (keyboardMode === "avro") {
+      return resolveAvroDeckHint({ targetWord, romanBuffer, currentTyped });
+    }
+    return resolveBijoyDeckHint({ targetWord, currentTyped, bijoyEvents, detectedPipeline });
+  }, [keyboardMode, targetWord, currentTyped, romanBuffer, bijoyEvents, detectedPipeline]);
 
-    const normTarget = normalizeText(targetWord);
-    const normTyped = normalizeText(currentTyped);
-    if (normTyped.length >= normTarget.length) {
-      return { code: "Space", shift: false };
-    }
-
-    if (keyboardMode === "bijoy") {
-      const targetG = splitGraphemes(normTarget, "bn");
-      const typedG = splitGraphemes(normTyped, "bn");
-      const curG = targetG[typedG.length] ?? targetG[0] ?? "";
-      // Check first base char or pre-base kar in the next grapheme
-      for (const ch of curG) {
-        const mapped = BIJOY_CHAR_TO_KEY.get(ch);
-        if (mapped) return mapped;
-      }
-    }
-    return null;
-  }, [keyboardMode, targetWord, currentTyped]);
+  const hint = hintState.next;
 
   return (
     <div className="isolated-widget tray-recessed">
       <div className="border-gradient-1px rounded-[11px] bg-surface/90 p-3 flex flex-col gap-1.5 select-none">
+        {/* Active Cluster Keystroke Step Strip */}
+        <div className="flex flex-wrap items-center justify-between gap-2 px-1 pb-1 border-b border-border/60 text-xs">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="font-mono text-[10px] uppercase tracking-wider text-text-faint">
+              Next Key
+            </span>
+            {hintState.clusterLabel && (
+              <span
+                className="px-2 py-0.5 rounded-full bg-surface-2 border border-border text-sm text-text leading-tight"
+                style={{
+                  fontFamily: keyboardMode === "english" ? "var(--font-mono)" : "var(--font-bangla)",
+                }}
+              >
+                {hintState.clusterLabel}
+              </span>
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5">
+            {hintState.isTypo ? (
+              <span className="px-2.5 py-0.5 rounded-full border border-danger/50 bg-danger/10 text-danger font-mono text-[11px]">
+                ⌫ Backspace to fix
+              </span>
+            ) : (
+              hintState.clusterSteps.map((s, idx) => {
+                const isDone = idx < hintState.activeStepIndex;
+                const isActive = idx === hintState.activeStepIndex;
+                return (
+                  <span key={`${s.code}-${idx}`} className="inline-flex items-center gap-1">
+                    {idx > 0 && <span className="text-text-faint text-[10px]">→</span>}
+                    <span
+                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border font-mono text-[11px] transition-colors ${
+                        isActive
+                          ? "border-accent/60 bg-accent/15 text-accent font-semibold"
+                          : isDone
+                            ? "border-border/50 bg-surface-2/40 text-text-faint opacity-50"
+                            : "border-border bg-surface-2/70 text-text-dim"
+                      }`}
+                    >
+                      <span>{s.keyLabel}</span>
+                      {keyboardMode !== "english" && s.display !== "Space" && (
+                        <span
+                          className="text-xs font-medium"
+                          style={{
+                            fontFamily:
+                              keyboardMode === "bijoy" ? "var(--font-bangla)" : "var(--font-mono)",
+                          }}
+                        >
+                          {s.display}
+                        </span>
+                      )}
+                    </span>
+                  </span>
+                );
+              })
+            )}
+          </div>
+        </div>
+
+        {/* Keyboard Rows */}
         {KEY_ROWS.map((row, idx) => (
-          <div key={idx} className="flex justify-center gap-1.5">
+          <div key={idx} className="flex justify-center gap-1 sm:gap-1.5">
             {row.map((k) => {
               const isPressed = activeKeyCode === k.code;
-              const isHint =
-                hint?.code === k.code || (hint?.shift && k.code === "ShiftLeft");
-              const isWide = k.code === "ShiftLeft" || k.code === "Backspace";
+              const isShiftMatch =
+                hint?.shift && (k.code === "ShiftLeft" || k.code === "ShiftRight");
+              const isHint = hint?.code === k.code || isShiftMatch;
+              const isWide =
+                k.code === "ShiftLeft" || k.code === "ShiftRight" || k.code === "Backspace";
 
               return (
                 <div
                   key={k.code}
-                  className={`relative flex flex-col justify-between rounded-lg border px-2 py-1.5 transition-transform duration-75 ${
-                    isWide ? "min-w-14 sm:min-w-16" : "min-w-8 sm:min-w-11"
-                  } h-11 sm:h-12 ${
+                  className={`relative flex flex-col justify-between rounded-lg border px-1.5 sm:px-2 py-1 transition-transform duration-75 motion-reduce:transition-none ${
+                    isWide ? "min-w-12 sm:min-w-16" : "min-w-6 sm:min-w-9"
+                  } h-10 sm:h-11 ${
                     isPressed
                       ? "translate-y-[2px] border-accent bg-accent/20 text-text shadow-none"
-                      : isHint
-                        ? "border-accent/60 bg-accent/10 text-text shadow-[0_2px_0_0_rgba(217,119,87,0.35)]"
-                        : "border-border bg-surface-2/80 text-text-dim shadow-[0_2px_0_0_rgba(0,0,0,0.45)]"
+                      : isHint && hintState.isTypo
+                        ? "border-danger/70 bg-danger/15 text-danger shadow-[0_2px_0_0_rgba(248,113,113,0.3)]"
+                        : isHint
+                          ? "border-accent/60 bg-accent/10 text-text shadow-[0_2px_0_0_rgba(217,119,87,0.35)]"
+                          : "border-border bg-surface-2/80 text-text-dim shadow-[0_2px_0_0_rgba(0,0,0,0.45)]"
                   }`}
                 >
-                  <div className="flex items-center justify-between gap-1">
-                    <span className="font-mono text-[10px] text-text-faint leading-none">
+                  <div className="flex items-center justify-between gap-0.5">
+                    <span className="font-mono text-[9px] sm:text-[10px] text-text-faint leading-none">
                       {k.label}
                     </span>
                     {keyboardMode === "bijoy" && k.bijoyShift && (
                       <span
-                        className="text-[11px] text-accent leading-none"
+                        className="text-[10px] sm:text-[11px] text-accent leading-none"
                         style={{ fontFamily: "var(--font-bangla)" }}
                       >
                         {k.bijoyShift}
@@ -139,7 +251,7 @@ const LiveKeyboardDeck = memo(function LiveKeyboardDeck({
                   </div>
                   {keyboardMode === "bijoy" && k.bijoyBase && (
                     <span
-                      className="text-sm font-medium text-text leading-none self-center"
+                      className="text-xs sm:text-sm font-medium text-text leading-none self-center"
                       style={{ fontFamily: "var(--font-bangla)" }}
                     >
                       {k.bijoyBase}
@@ -154,7 +266,7 @@ const LiveKeyboardDeck = memo(function LiveKeyboardDeck({
         {/* Spacebar */}
         <div className="flex justify-center pt-0.5">
           <div
-            className={`w-56 sm:w-72 h-8 rounded-lg border flex items-center justify-center font-mono text-[10px] uppercase tracking-widest transition-transform duration-75 ${
+            className={`w-56 sm:w-72 h-8 rounded-lg border flex items-center justify-center font-mono text-[10px] uppercase tracking-widest transition-transform duration-75 motion-reduce:transition-none ${
               activeKeyCode === "Space"
                 ? "translate-y-[2px] border-accent bg-accent/20 text-text"
                 : hint?.code === "Space"

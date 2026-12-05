@@ -162,6 +162,16 @@ function readAll(): LeaderboardEntry[] {
       return merged;
     }
 
+    // Keep seeded daily challengers active across midnight rollovers without touching user scores
+    const today = getTodayDateKey();
+    if (parsed.some((e) => e.id.startsWith("seed-daily-") && e.dailyDate !== today)) {
+      const refreshed = parsed.map((e) =>
+        e.id.startsWith("seed-daily-") ? { ...e, dailyDate: today } : e
+      );
+      writeAll(refreshed);
+      return refreshed;
+    }
+
     return parsed;
   } catch {
     return seedEntries();
