@@ -22,7 +22,7 @@ function isRateLimited(ip: string): boolean {
 const SubmitSchema = z.object({
   nickname: z.string().trim().min(2).max(24),
   sessionToken: z.string().min(16),
-  targetWords: z.array(z.string()).min(1).max(300),
+  targetWords: z.array(z.string()).min(1).max(600),
   typedText: z.string().min(1).max(10000),
   keystrokeDeltas: z.array(z.number()).max(5000),
   wpmSamples: z.array(z.number()).max(600),

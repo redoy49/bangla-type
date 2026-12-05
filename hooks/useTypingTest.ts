@@ -155,6 +155,12 @@ export function useTypingTest(
   const typedWordsRef = useRef<string[]>([]);
   const currentTypedRef = useRef("");
   const currentIndexRef = useRef(0);
+  const sessionTokenRef = useRef<string | null>(null);
+  const sessionSeqRef = useRef(0);
+
+  useEffect(() => {
+    sessionTokenRef.current = sessionToken;
+  }, [sessionToken]);
 
   useEffect(() => {
     statusRef.current = status;
@@ -189,9 +195,11 @@ export function useTypingTest(
   const fetchSignedSession = useCallback(async () => {
     if (overrideWords) return;
     if (!isTimedMode(settings.testMode)) {
+      sessionTokenRef.current = null;
       setSessionToken(null);
       return;
     }
+    const seq = ++sessionSeqRef.current;
     try {
       const res = await fetch("/api/leaderboard/session", {
         method: "POST",
@@ -207,7 +215,13 @@ export function useTypingTest(
       });
       if (!res.ok) return;
       const data = (await res.json()) as { sessionToken?: string; words?: string[] };
-      if (statusRef.current === "idle" && data.sessionToken && Array.isArray(data.words)) {
+      if (
+        seq === sessionSeqRef.current &&
+        statusRef.current === "idle" &&
+        data.sessionToken &&
+        Array.isArray(data.words)
+      ) {
+        sessionTokenRef.current = data.sessionToken;
         setSessionToken(data.sessionToken);
         setWords(data.words);
       }
@@ -234,6 +248,8 @@ export function useTypingTest(
       setRomanBuffer("");
       setActiveKeyCode(null);
       setBijoyEvents([]);
+      sessionSeqRef.current += 1;
+      sessionTokenRef.current = null;
       setSessionToken(null);
       setResult(null);
       setStatus("idle");
@@ -385,6 +401,8 @@ export function useTypingTest(
   const ensureMoreWords = useCallback(() => {
     if (overrideWords) return;
     if (settings.testMode !== "time") return;
+    // Never mutate a server-signed word list mid-run (already pre-sized to 100-600 words)
+    if (sessionTokenRef.current) return;
     if (currentIndexRef.current >= wordsRef.current.length - 10) {
       const more = generateWords(settings.language, WORD_BATCH, settings.category);
       setWords((prev) => [...prev, ...more]);

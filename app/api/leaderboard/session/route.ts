@@ -43,7 +43,8 @@ export async function POST(req: Request) {
     } else if (testMode === "passage") {
       words = generatePassageWords(language);
     } else {
-      const count = testMode === "words" ? (wordCount ?? 25) : 60;
+      const timedTargetCount = Math.min(600, Math.max(100, Math.ceil((duration / 60) * 260)));
+      const count = testMode === "words" ? (wordCount ?? 25) : timedTargetCount;
       words = generateWords(language, count, category ?? "general");
     }
 
