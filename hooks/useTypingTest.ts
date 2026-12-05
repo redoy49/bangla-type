@@ -16,6 +16,7 @@ import {
 import { assembleBijoyKeystrokes, type BijoyKeyEvent } from "@/lib/engines/bijoyEngine";
 import {
   computeLiveStats,
+  computeWordAlignedStats,
   getComparedChars,
   isTimeExpired,
   isWordCountReached,
@@ -34,7 +35,7 @@ import {
 import { getMistakeHeatmap, loadHistory } from "@/lib/storage";
 import type { InputPipelineSource, TestSettings } from "@/lib/types";
 import { calculateConsistency } from "@/lib/utils/accuracy";
-import { buildTestText, containsBangla } from "@/lib/utils/unicodeHelper";
+import { containsBangla } from "@/lib/utils/unicodeHelper";
 import {
   generateDailyWords,
   generatePassageWords,
@@ -141,6 +142,8 @@ export function useTypingTest(
   const lastKeyAtRef = useRef<number | null>(null);
   const keystrokeDeltasRef = useRef<number[]>([]);
   const backspaceCountRef = useRef(0);
+  const totalKeystrokesRef = useRef(0);
+  const mistakeKeystrokesRef = useRef(0);
   const wpmSamplesRef = useRef<number[]>([]);
   const rawWpmSamplesRef = useRef<number[]>([]);
   const errorSamplesRef = useRef<number[]>([]);
@@ -250,6 +253,8 @@ export function useTypingTest(
       lastKeyAtRef.current = null;
       keystrokeDeltasRef.current = [];
       backspaceCountRef.current = 0;
+      totalKeystrokesRef.current = 0;
+      mistakeKeystrokesRef.current = 0;
       wpmSamplesRef.current = [];
       rawWpmSamplesRef.current = [];
       errorSamplesRef.current = [];
@@ -301,33 +306,36 @@ export function useTypingTest(
     settings.customText,
   ]);
 
-  const finishTest = useCallback(() => {
-    setStatus("finished");
-    statusRef.current = "finished";
-    const now = performance.now();
-    const finalTyped = [...typedWordsRef.current, currentTypedRef.current].join(" ").trimEnd();
-    const target = buildTestText(wordsRef.current);
-    const targetG = splitGraphemes(target, locale);
-    const typedG = splitGraphemes(finalTyped, locale);
-    const stats = computeLiveStats(
-      targetG,
-      typedG,
-      startTimeRef.current,
-      now,
-      backspaceCountRef.current
-    );
-    const consistency = calculateConsistency(wpmSamplesRef.current);
-    setResult({
-      ...stats,
-      consistency,
-      wpmSamples: [...wpmSamplesRef.current],
-      rawWpmSamples: [...rawWpmSamplesRef.current],
-      errorSamples: [...errorSamplesRef.current],
-      mistakeMap: { ...mistakeMapRef.current },
-    });
-    setLiveStats(stats);
-    if (rafRef.current) cancelAnimationFrame(rafRef.current);
-  }, [locale]);
+  const finishTest = useCallback(
+    (forcedEndTime?: number) => {
+      setStatus("finished");
+      statusRef.current = "finished";
+      const now = forcedEndTime ?? performance.now();
+      const stats = computeWordAlignedStats({
+        targetWords: wordsRef.current,
+        typedWords: typedWordsRef.current,
+        currentTyped: currentTypedRef.current,
+        locale,
+        startTime: startTimeRef.current,
+        now,
+        backspaceCount: backspaceCountRef.current,
+        totalKeystrokes: totalKeystrokesRef.current,
+        mistakeKeystrokes: mistakeKeystrokesRef.current,
+      });
+      const consistency = calculateConsistency(wpmSamplesRef.current);
+      setResult({
+        ...stats,
+        consistency,
+        wpmSamples: [...wpmSamplesRef.current],
+        rawWpmSamples: [...rawWpmSamplesRef.current],
+        errorSamples: [...errorSamplesRef.current],
+        mistakeMap: { ...mistakeMapRef.current },
+      });
+      setLiveStats(stats);
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    },
+    [locale]
+  );
 
   useEffect(() => {
     if (status !== "running") return;
@@ -336,17 +344,17 @@ export function useTypingTest(
       const now = performance.now();
       if (now - lastStatsAtRef.current >= STATS_INTERVAL_MS) {
         lastStatsAtRef.current = now;
-        const typedText = [...typedWordsRef.current, currentTypedRef.current].join(" ");
-        const target = buildTestText(wordsRef.current);
-        const targetG = splitGraphemes(target, locale);
-        const typedG = splitGraphemes(typedText, locale);
-        const stats = computeLiveStats(
-          targetG,
-          typedG,
-          startTimeRef.current,
+        const stats = computeWordAlignedStats({
+          targetWords: wordsRef.current,
+          typedWords: typedWordsRef.current,
+          currentTyped: currentTypedRef.current,
+          locale,
+          startTime: startTimeRef.current,
           now,
-          backspaceCountRef.current
-        );
+          backspaceCount: backspaceCountRef.current,
+          totalKeystrokes: totalKeystrokesRef.current,
+          mistakeKeystrokes: mistakeKeystrokesRef.current,
+        });
         setLiveStats(stats);
         wpmSamplesRef.current.push(stats.wpm);
         rawWpmSamplesRef.current.push(stats.rawWpm);
@@ -357,7 +365,11 @@ export function useTypingTest(
           isTimedMode(settings.testMode) &&
           isTimeExpired(startTimeRef.current, now, settings.duration)
         ) {
-          finishTest();
+          const exactEnd =
+            startTimeRef.current !== null
+              ? startTimeRef.current + settings.duration * 1000
+              : now;
+          finishTest(exactEnd);
           return;
         }
       }
@@ -403,7 +415,6 @@ export function useTypingTest(
 
   const emitTypingSound = useCallback(
     (nextTyped: string) => {
-      if (!settings.soundEnabled) return;
       const target = wordGraphemes[currentIndexRef.current] ?? [];
       const typedG = splitGraphemes(nextTyped, locale);
       const lastIdx = typedG.length - 1;
@@ -415,7 +426,15 @@ export function useTypingTest(
         lastIdx >= 0 &&
         lastIdx < target.length &&
         isValidClusterPrefix(target[lastIdx], typedG[lastIdx]);
-      if (isMismatch && !isPartialValid) playErrorTone();
+
+      const isTrueError = isMismatch && !isPartialValid;
+      totalKeystrokesRef.current += 1;
+      if (isTrueError) {
+        mistakeKeystrokesRef.current += 1;
+      }
+
+      if (!settings.soundEnabled) return;
+      if (isTrueError) playErrorTone();
       else playKeyClick(lastKeyMetaRef.current?.code);
     },
     [settings.soundEnabled, wordGraphemes, locale]
@@ -426,6 +445,7 @@ export function useTypingTest(
     const target = wordGraphemes[idx] ?? [];
     const typed = splitGraphemes(currentTypedRef.current, locale);
     trackMistakes(target, typed);
+    totalKeystrokesRef.current += 1;
     if (settings.soundEnabled) playWordCommit();
 
     setTypedWords((prev) => [...prev, currentTypedRef.current]);

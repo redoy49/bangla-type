@@ -1,10 +1,9 @@
 import { createHash, createHmac, randomUUID, timingSafeEqual } from "node:crypto";
-import { computeLiveStats } from "@/lib/engines/coreEngine";
+import { computeWordAlignedStats } from "@/lib/engines/coreEngine";
 import { splitGraphemes } from "@/lib/engines/graphemeEngine";
 import { calculateSkillScore, getSkillLevel } from "@/lib/skillScore";
 import type { Duration, KeyboardMode, Language, TestMode } from "@/lib/types";
 import { calculateConsistency } from "@/lib/utils/accuracy";
-import { buildTestText } from "@/lib/utils/unicodeHelper";
 
 const SECRET =
   process.env.LEADERBOARD_SECRET ?? "banglatype-local-dev-secret-set-env-in-production";
@@ -114,9 +113,8 @@ export function verifyAndScoreSubmission(input: VerifySubmissionInput): VerifySu
   }
 
   const locale = session.language === "bangla" ? "bn" : "en";
-  const target = buildTestText(input.targetWords);
-  const targetG = splitGraphemes(target, locale);
-  const typedG = splitGraphemes(input.typedText.trimEnd(), locale);
+  const typedTextTrimmed = input.typedText.trimEnd();
+  const typedG = splitGraphemes(typedTextTrimmed, locale);
 
   if (typedG.length < 5) {
     return { ok: false, reason: "Too few characters typed for leaderboard submission." };
@@ -141,7 +139,16 @@ export function verifyAndScoreSubmission(input: VerifySubmissionInput): VerifySu
       ? session.duration * 1000
       : Math.max(wallElapsedMs, input.keystrokeDeltas.reduce((a, b) => a + b, 0));
 
-  const stats = computeLiveStats(targetG, typedG, 0, effectiveMs, input.backspaces);
+  const typedWordsList = typedTextTrimmed.length > 0 ? typedTextTrimmed.split(" ") : [];
+  const stats = computeWordAlignedStats({
+    targetWords: input.targetWords,
+    typedWords: typedWordsList,
+    currentTyped: "",
+    locale,
+    startTime: 0,
+    now: effectiveMs,
+    backspaceCount: input.backspaces,
+  });
   if (stats.wpm > 240) {
     return { ok: false, reason: "Reported speed exceeds plausible human ceiling." };
   }

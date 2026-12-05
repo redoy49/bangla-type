@@ -6,6 +6,7 @@ import {
   isLikelyBijoyAnsiPrefix,
 } from "@/lib/engines/bijoyAnsiConverter";
 import { assembleBijoyKeystrokes, type BijoyKeyEvent } from "@/lib/engines/bijoyEngine";
+import { computeWordAlignedStats, countTypingUnits } from "@/lib/engines/coreEngine";
 import { normalizeText, popLastGrapheme, splitGraphemes } from "@/lib/engines/graphemeEngine";
 import banglaWords from "@/data/banglaWords.json";
 
@@ -124,5 +125,60 @@ describe("Grapheme Engine & Bangla Corpus Integrity", () => {
         expect(g.join("")).toBe(normalizeText(word));
       }
     }
+  });
+});
+
+describe("Word-Aligned WPM & Keystroke Accuracy", () => {
+  it("prevents missing/extra chars in an earlier word from corrupting later words' WPM", () => {
+    const stats = computeWordAlignedStats({
+      targetWords: ["hello", "world", "typing", "speed"],
+      typedWords: ["hell", "world", "typing", "speed"], // missed 'o' in word 0, rest perfect
+      currentTyped: "",
+      locale: "en",
+      startTime: 0,
+      now: 60_000,
+      backspaceCount: 0,
+    });
+
+    // Word 0: 4 correct (1 missed) + Word 1..3: 5+6+5 = 16 correct + 2 correct spaces = 22 units
+    expect(stats.correctChars).toBe(20);
+    expect(stats.missedChars).toBe(1);
+    expect(stats.wpm).toBe(Math.round(22 / 5));
+  });
+
+  it("uses keystroke-fair Bangla Unicode units instead of under-counting conjuncts", () => {
+    expect(countTypingUnits(normalizeText("বা"), "bn")).toBe(2);
+    expect(countTypingUnits(normalizeText("ক্তি"), "bn")).toBe(4);
+
+    // 12 words of "বাংলা" (5 units each + 11 spaces = 71 units) in 60s -> 14 WPM
+    const target = Array.from({ length: 12 }, () => "বাংলা");
+    const stats = computeWordAlignedStats({
+      targetWords: target,
+      typedWords: target,
+      currentTyped: "",
+      locale: "bn",
+      startTime: 0,
+      now: 60_000,
+      backspaceCount: 0,
+    });
+
+    expect(stats.wpm).toBe(Math.round(71 / 5));
+  });
+
+  it("accounts for corrected typos in accuracy when keystroke counts are tracked", () => {
+    const stats = computeWordAlignedStats({
+      targetWords: ["hello", "world"],
+      typedWords: ["hello", "world"],
+      currentTyped: "",
+      locale: "en",
+      startTime: 0,
+      now: 12_000,
+      backspaceCount: 5,
+      totalKeystrokes: 25,
+      mistakeKeystrokes: 5,
+    });
+
+    expect(stats.accuracy).toBe(80);
+    expect(stats.wpm).toBe(Math.round((11 / 5) / 0.2));
   });
 });
