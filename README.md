@@ -1,12 +1,15 @@
 # BanglaType
 
-A fast, Unicode-safe typing test for English and Bangla — Avro Phonetic and
-Bijoy Bayanno keyboard modes — with grapheme-aware comparison, live WPM/CPM/
-accuracy, a composite "Bangla Skill Score," per-user history, streaks, and a
-mistake heatmap. Built with Next.js (App Router) + TypeScript + Tailwind,
-[react-icons](https://react-icons.github.io/react-icons/) (Lucide set) for
-iconography, and [Motion](https://motion.dev) for the sliding
-segmented-control pills, icon micro-interactions, and page-entrance stagger.
+**Live App:** https://bangla-type-phi.vercel.app/
+
+A fast, Unicode-safe typing test and beginner arcade trainer for **English**, **Bangla Avro Phonetic**, and **Bangla Bijoy Bayanno** — featuring grapheme-aware comparison, live WPM/CPM/accuracy, a synchronized live mechanical keyboard deck, an interactive `/learn` alphabet shooter, signed global leaderboards (`/leaderboard`), 1v1 races (`/race/[id]`), and local analytics (`/history`). Built with Next.js (App Router), TypeScript, Tailwind CSS, [react-icons](https://react-icons.github.io/react-icons/), and [Motion](https://motion.dev).
+
+## Key Routes
+
+- [`/`](https://bangla-type-phi.vercel.app/) — English, Avro & Bijoy typing speed tests (`Time`, `Words`, `Exam`, `Daily`, `Practice`, `Custom`) with live keystep deck and ghost caret.
+- [`/learn`](https://bangla-type-phi.vercel.app/learn) — Gamified falling-alphabet trainer (`Cosmic Orbs` / `Daylight Paper` / `Sonar Radar` modes) with a live Beginner Coach sidebar, stage cheat sheet, and weak-letter drills.
+- [`/leaderboard`](https://bangla-type-phi.vercel.app/leaderboard) — Signed global leaderboard (`15s`, `30s`, `60s`, `1m`, `3m`, `5m` tabs).
+- [`/history`](https://bangla-type-phi.vercel.app/history) — Local test history, personal bests, streaks, and mistake heatmap.
 
 ## Getting started
 
@@ -115,14 +118,10 @@ Bangla and English/mono fonts.
 
 ## Sound feedback
 
-`lib/sound.ts` synthesizes short click/error tones with the Web Audio API —
-no audio files to host or license. Gated behind `settings.soundEnabled`
-(off by default, toggled via the speaker icon next to the mode switcher):
-a soft click on a correct keystroke, a distinct low tone when the
-just-typed character doesn't match the target, a quieter click on
-backspace, and a light tick on word commit (space). The `AudioContext` is
-created lazily on first keystroke, which is itself a user gesture — no
-separate "unlock audio" step needed.
+`lib/sound.ts` plays recorded mechanical switch slices from
+`public/sounds/concatenated_audio.wav` (`public/sounds/config.json`) via the Web
+Audio API (with a lightweight synthesized fallback while loading and a low error
+tone on mismatches). Controlled globally by the speaker + volume slider (`SoundToggle`).
 
 ## AdSense
 
@@ -149,23 +148,9 @@ the `TypingArea`, and never while a test is running.
 - `React.memo` on the per-word renderer avoids re-rendering committed
   words as the current word changes.
 
-## What's implemented vs. roadmap
+## Implemented features
 
-**Implemented:** English/Avro/Bijoy input, time/word/practice/custom test
-modes, Bangla category texts (general/office/exam/news/casual), live
-WPM/CPM/accuracy, restart on Esc, copy-paste/context-menu blocking, mode
-locking mid-test, dark/light theme, a Monkeytype-style sliding caret with a
-fixed 3-line scroll window, synthesized keystroke/error sound feedback
-(toggleable), results screen with a staggered count-up reveal + Bangla
-Skill Score + rank, shareable result text, localStorage history + personal
-bests + daily streak, mistake heatmap, weak-character-biased word
-sampling, and two AdSense placements (results screen, history page) that
-stay inert placeholders until a publisher ID is configured.
-
-**Not implemented (documented, not stubbed silently):** this app currently
-persists everything client-side in `localStorage` — there is no account
-system, server-side leaderboard, or multiplayer race. Wiring those up
-would follow the project's Next.js skill conventions: Postgres + Drizzle
-for history/leaderboard tables, Better Auth for accounts, and a WebSocket
-(or a hosted realtime provider) for the multiplayer race mode. That's a
-deliberate scope cut for this pass rather than a half-built backend.
+- **Typing Modes (`/`):** English, Avro Phonetic, and Bijoy Bayanno input across `Time` (`15s/30s/60s`), `Words`, `Exam` (`1m/3m/5m`), `Daily`, `Practice`, and `Custom` modes with word-aligned WPM/CPM, true keystroke accuracy, ghost caret, and live `LiveKeyboardDeck` step hints (`lib/engines/banglaKeySequence.ts`).
+- **Gamified Alphabet Trainer (`/learn`):** 6 progressive stages (`Foundation`, `Core Letters`, `Nukta & Digits`, `Vowel Kars`, `Conjuncts`, `Endless Survival`) plus `Weak Drill`, dual canvas modes (`Cosmic Orbs` / `Daylight Paper` & `Sonar Radar`), live target breakdown, cheat sheet, weak-letters tracker, and `public/sounds` mechanical SFX (`lib/arcade/`).
+- **Leaderboards & 1v1 Races:** HMAC-signed leaderboard sessions (`app/api/leaderboard/`) and 1v1 race rooms (`app/api/race/`).
+- **Analytics & UX:** Dark/Light themes, Monkeytype-style smooth caret, local history + personal bests + daily streaks, and weak-character drill biases.
