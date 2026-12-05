@@ -418,8 +418,8 @@ export default function ResultScreen({
               <LuShieldCheck size={15} className="text-accent shrink-0" />
               <span>
                 {settings.testMode === "daily"
-                  ? "Submit verified score to Today's Daily Challenge Leaderboard"
-                  : "Submit verified score to Global Leaderboard (no login required)"}
+                  ? `Submit verified ${result.wpm} WPM (${result.accuracy}%) to Today's Daily Leaderboard`
+                  : `Submit verified ${result.wpm} WPM (${result.accuracy}%) to Global Leaderboard`}
               </span>
             </div>
 
@@ -436,7 +436,8 @@ export default function ResultScreen({
                   maxLength={24}
                   value={nickname}
                   onChange={(e) => setNickname(e.target.value)}
-                  placeholder="Enter nickname..."
+                  aria-label="Your name for leaderboard"
+                  placeholder="Your name (e.g. Tanvir)"
                   className="px-3 py-1.5 rounded-lg bg-surface-2 border border-border text-sm text-text outline-none focus:border-accent w-44"
                 />
                 <button

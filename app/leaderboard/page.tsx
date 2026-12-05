@@ -8,7 +8,7 @@ import Segmented from "@/components/ui/Segmented";
 import type { LeaderboardEntry } from "@/lib/leaderboard/store";
 
 type BoardTab = "bijoy" | "avro" | "english" | "daily";
-type BoardDuration = "30" | "60";
+type BoardDuration = "15" | "30" | "60" | "180" | "300";
 
 const BOARD_TABS: { value: BoardTab; label: string }[] = [
   { value: "bijoy", label: "Bijoy Bayanno" },
@@ -18,8 +18,11 @@ const BOARD_TABS: { value: BoardTab; label: string }[] = [
 ];
 
 const DURATIONS: { value: BoardDuration; label: string }[] = [
+  { value: "15", label: "15s" },
   { value: "30", label: "30s" },
   { value: "60", label: "60s" },
+  { value: "180", label: "3m" },
+  { value: "300", label: "5m" },
 ];
 
 export default function LeaderboardPage() {

@@ -106,6 +106,9 @@ export function verifyAndScoreSubmission(input: VerifySubmissionInput): VerifySu
   if (wallElapsedMs < 3000 || wallElapsedMs > maxAllowedMs) {
     return { ok: false, reason: "Test session timing out of valid bounds." };
   }
+  if (session.testMode === "time" && wallElapsedMs < session.duration * 1000 - 1500) {
+    return { ok: false, reason: "Timed test submitted before test duration elapsed." };
+  }
 
   // Validate keystroke delta integrity (catches pasted/bot submissions)
   if (input.keystrokeDeltas.some((d) => !Number.isFinite(d) || d < 0 || d > 120000)) {

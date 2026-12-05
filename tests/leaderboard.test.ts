@@ -30,7 +30,7 @@ describe("Leaderboard anti-cheat & scoring", () => {
       keystrokeDeltas: deltas,
       wpmSamples: [32, 36, 38, 37],
       backspaces: 1,
-      now: (decoded?.issuedAt ?? Date.now()) + 15000,
+      now: (decoded?.issuedAt ?? Date.now()) + 60_000,
     });
 
     expect(result.ok).toBe(true);
@@ -89,7 +89,7 @@ describe("Leaderboard anti-cheat & scoring", () => {
       keystrokeDeltas: Array.from({ length: 16 }, () => 5),
       wpmSamples: [80, 82],
       backspaces: 0,
-      now: decoded.issuedAt + 10000,
+      now: decoded.issuedAt + 30_000,
     });
 
     expect(result.ok).toBe(false);
@@ -118,12 +118,41 @@ describe("Leaderboard anti-cheat & scoring", () => {
       keystrokeDeltas: [120, 130],
       wpmSamples: [45],
       backspaces: 0,
-      now: decoded.issuedAt + 10000,
+      now: decoded.issuedAt + 60_000,
     });
 
     expect(result.ok).toBe(false);
     if (!result.ok) {
       expect(result.reason).toMatch(/insufficient/i);
+    }
+  });
+
+  it("rejects timed test submissions submitted before test duration elapsed", () => {
+    const words = ["আমার", "সোনার", "বাংলা", "আমি", "তোমায়"];
+    const token = issueSessionToken({
+      language: "bangla",
+      keyboardMode: "bijoy",
+      testMode: "time",
+      duration: 60,
+      isDaily: false,
+      dailyDate: null,
+      words,
+    });
+    const decoded = verifySessionToken(token)!;
+
+    const result = verifyAndScoreSubmission({
+      sessionToken: token,
+      targetWords: words,
+      typedText: words.join(" "),
+      keystrokeDeltas: Array.from({ length: 20 }, () => 140),
+      wpmSamples: [40, 42],
+      backspaces: 0,
+      now: decoded.issuedAt + 5000,
+    });
+
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.reason).toMatch(/before test duration elapsed/i);
     }
   });
 });
