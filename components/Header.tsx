@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LuChartColumn, LuKeyboard, LuTrophy } from "react-icons/lu";
+import { LuChartColumn, LuGamepad2, LuKeyboard, LuTrophy } from "react-icons/lu";
 import ThemeToggle from "@/components/ui/ThemeToggle";
 
 function BanglaTypeLogo() {
@@ -44,6 +44,7 @@ function BanglaTypeLogo() {
 export default function Header() {
   const pathname = usePathname();
   const isTest = pathname === "/";
+  const isLearn = pathname === "/learn";
   const isLeaderboard = pathname === "/leaderboard";
   const isHistory = pathname === "/history";
 
@@ -67,6 +68,17 @@ export default function Header() {
           >
             <LuKeyboard size={15} />
             Test
+          </Link>
+          <Link
+            href="/learn"
+            className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full transition-colors duration-150 ${
+              isLearn
+                ? "bg-surface-2 text-text font-medium border border-border/80"
+                : "hover:bg-surface-2/70 hover:text-text"
+            }`}
+          >
+            <LuGamepad2 size={15} />
+            Learn
           </Link>
           <Link
             href="/leaderboard"

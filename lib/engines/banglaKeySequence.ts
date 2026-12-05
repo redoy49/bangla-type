@@ -575,7 +575,7 @@ const AVRO_SIGN_ROMAN: Record<string, string> = {
   "৯": "9",
 };
 
-function romanCharToStep(ch: string): KeyHintStep {
+export function romanCharToStep(ch: string): KeyHintStep {
   if (/^[a-zA-Z]$/.test(ch)) {
     const isUpper = ch !== ch.toLowerCase();
     return step(`Key${ch.toUpperCase()}`, isUpper ? `Shift+${ch}` : ch.toUpperCase(), ch, isUpper);
@@ -594,6 +594,12 @@ function romanCharToStep(ch: string): KeyHintStep {
       return step("Period", ".", ".");
     case ",":
       return step("Comma", ",", ",");
+    case ";":
+      return step("Semicolon", ";", ";");
+    case "/":
+      return step("Slash", "/", "/");
+    case "'":
+      return step("Quote", "'", "'");
     case "-":
       return step("Minus", "-", "-");
     default:
