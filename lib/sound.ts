@@ -77,7 +77,12 @@ function ensureSpriteLoaded(ctx: AudioContext): void {
     });
 }
 
-function playSpriteSlice(ctx: AudioContext, code?: string, gainScale = 1): boolean {
+function playSpriteSlice(
+  ctx: AudioContext,
+  code?: string,
+  gainScale = 1,
+  playbackRate = 1
+): boolean {
   if (!spriteBuffer || !spriteConfig) return false;
 
   const defs = spriteConfig.definitions;
@@ -94,6 +99,9 @@ function playSpriteSlice(ctx: AudioContext, code?: string, gainScale = 1): boole
 
   const src = ctx.createBufferSource();
   src.buffer = spriteBuffer;
+  if (playbackRate !== 1) {
+    src.playbackRate.value = playbackRate;
+  }
 
   const gain = ctx.createGain();
   gain.gain.value = masterVolume * gainScale;
@@ -186,5 +194,36 @@ export function playErrorTone(): void {
     gain.connect(ctx.destination);
     osc.start(now);
     osc.stop(now + 0.1);
+  });
+}
+
+/**
+ * Plays a crisp mechanical switch fire sound directly from `/sounds/concatenated_audio.wav`
+ * (key strike + subtle stabilizer thock) with slight pitch progression across combos.
+ */
+export function playArcadeHit(code?: string, combo = 1): void {
+  runWithReadyContext((ctx) => {
+    const rate = 1 + Math.min(0.16, Math.max(0, combo - 1) * 0.015);
+    const playedKey = playSpriteSlice(ctx, code ?? "KeyJ", 1, rate);
+    const playedThock = playSpriteSlice(ctx, "Space", 0.55, 1.04);
+    if (!playedKey && !playedThock) {
+      playSynthClick(ctx, 210);
+    }
+  });
+}
+
+/** Mechanical completion cadence (Enter -> Space) from `/sounds/concatenated_audio.wav`. */
+export function playStageClear(): void {
+  runWithReadyContext((ctx) => {
+    if (!playSpriteSlice(ctx, "Enter", 0.95, 1)) {
+      playSynthClick(ctx, 200);
+    }
+    window.setTimeout(() => {
+      runWithReadyContext((c) => {
+        if (!playSpriteSlice(c, "Space", 1, 1.05)) {
+          playSynthClick(c, 225);
+        }
+      });
+    }, 95);
   });
 }

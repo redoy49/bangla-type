@@ -33,7 +33,7 @@ export default function Segmented<T extends string>({
   const reduceMotion = useReducedMotion();
 
   return (
-    <div className="relative flex gap-1 rounded-full bg-surface-2/50 p-1">
+    <div className="relative isolate flex gap-1 rounded-full bg-surface-2/50 p-1">
       {options.map((opt) => {
         const active = opt.value === value;
         return (
@@ -49,7 +49,7 @@ export default function Segmented<T extends string>({
             {active && (
               <motion.span
                 layoutId={`segmented-${groupId}`}
-                className="absolute inset-0 -z-10 rounded-full bg-accent shadow-sm shadow-accent/25"
+                className="absolute inset-0 z-0 rounded-full bg-accent shadow-sm shadow-accent/25"
                 transition={
                   reduceMotion
                     ? { duration: 0 }
@@ -57,7 +57,7 @@ export default function Segmented<T extends string>({
                 }
               />
             )}
-            {opt.label}
+            <span className="relative z-10">{opt.label}</span>
           </button>
         );
       })}
