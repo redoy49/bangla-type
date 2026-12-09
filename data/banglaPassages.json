@@ -2,35 +2,40 @@
   "bangla": [
     {
       "id": "exam-office",
-      "title": "অফিসিয়াল প্রতিবেদন (Exam Prep)",
-      "text": "ডিজিটাল বাংলাদেশ বিনির্মাণে সরকারি ও বেসরকারি দপ্তরে নির্ভুল বাংলা টাইপিং দক্ষতা অত্যন্ত গুরুত্বপূর্ণ। প্রতিবেদন তৈরি, চিঠিপত্র আদান-প্রদান এবং নথিপত্র সংরক্ষণে দ্রুতগতির পাশাপাশি সঠিক বানান ও যুক্তাক্ষরের ব্যবহার নিশ্চিত করতে হয়। নিয়মিত অনুশীলন ও মনোযোগের মাধ্যমে যেকোনো পরীক্ষার্থী কাঙ্ক্ষিত গতি অর্জন করতে পারে।"
+      "title": "অফিসিয়াল প্রতিবেদন (Govt Exam)",
+      "text": "গণপ্রজাতন্ত্রী বাংলাদেশ সরকারের বিভিন্ন মন্ত্রণালয়, অধিদপ্তর ও দপ্তরে কম্পিউটার অপারেটর পদে নিয়োগের জন্য নির্ভুল বাংলা ও ইংরেজি টাইপিং দক্ষতা অত্যন্ত গুরুত্বপূর্ণ। দাপ্তরিক চিঠিপত্র, প্রজ্ঞাপন, পরিপত্র, স্মারকলিপি ও বার্ষিক প্রতিবেদন প্রস্তুতকরণে দ্রুতগতির পাশাপাশি সঠিক বানান ও যুক্তাক্ষরের ব্যবহার নিশ্চিত করতে হয়। ২০২৬ সালের ডিজিটাল নথিপত্র ব্যবস্থাপনায় কর্মদক্ষতা বৃদ্ধির লক্ষ্যে নিয়মিত প্রশিক্ষণ ও অনুশীলনের ওপর বিশেষ গুরুত্ব আরোপ করা হয়েছে।"
+    },
+    {
+      "id": "secretariat-notice",
+      "title": "দাপ্তরিক বিজ্ঞপ্তি ও নথি",
+      "text": "সংশ্লিষ্ট সকলের অবগতির জন্য জানানো যাচ্ছে যে, প্রশাসনিক স্বচ্ছতা ও জবাবদিহিতা নিশ্চিত করতে ই-নথি ও দাপ্তরিক কার্যক্রম শতভাগ কম্পিউটারাইজড করা হয়েছে। সকল কর্মকর্তা ও কর্মচারীকে নির্ধারিত সময়ের মধ্যে প্রতিবেদন দাখিল, তথ্য সংরক্ষণ এবং গুরুত্বপূর্ণ নথিপত্রের নিরাপত্তা বিধান করার জন্য নির্দেশক্রমে অনুরোধ করা হলো। এক্ষেত্রে শ্রদ্ধা, নিষ্ঠা ও শৃঙ্খলা বজায় রাখা আবশ্যক।"
     },
     {
       "id": "heritage-bangla",
-      "title": "মাতৃভাষা ও সাহিত্য",
-      "text": "আমাদের মাতৃভাষা বাংলা কেবল ভাব প্রকাশের মাধ্যম নয়, এটি আমাদের ইতিহাস, সংস্কৃতি ও আত্মপরিচয়ের ধারক। ১৯৫২ সালের ভাষা আন্দোলনের চেতনা আমাদের সাহস ও সৃজনশীলতার উৎস হয়ে আছে। বিশ্বজুড়ে কোটি কোটি মানুষ আজ কম্পিউটার ও মোবাইলে বাংলায় লিখছে, পড়ছে এবং জ্ঞানচর্চা করছে।"
+      "title": "মাতৃভাষা ও স্বাধীনতা",
+      "text": "আমাদের মাতৃভাষা বাংলা কেবল ভাব প্রকাশের মাধ্যম নয়, এটি আমাদের ইতিহাস, সংস্কৃতি ও আত্মপরিচয়ের ধারক। ১৯৫২ সালের ভাষা আন্দোলন এবং ১৯৭১ সালের মহান মুক্তিযুদ্ধের চেতনা আমাদের সাহস ও সৃজনশীলতার উৎস হয়ে আছে। বিশ্বজুড়ে কোটি কোটি মানুষ আজ কম্পিউটার ও স্মার্টফোনে বাংলায় লিখছে, পড়ছে এবং জ্ঞানচর্চা করছে।"
     },
     {
       "id": "tech-future",
-      "title": "প্রযুক্তি ও ভবিষ্যৎ",
-      "text": "আধুনিক তথ্যপ্রযুক্তির যুগে কৃত্রিম বুদ্ধিমত্তা, সফটওয়্যার প্রকৌশল ও ডেটা বিশ্লেষণ কর্মক্ষেত্রে নতুন দিগন্ত উন্মোচন করেছে। তরুণ প্রজন্ম যদি ইংরেজির পাশাপাশি নিজ ভাষাতেও দক্ষভাবে প্রযুক্তি ব্যবহার করতে শেখে, তবে দেশীয় উদ্ভাবন আরও দ্রুত এগিয়ে যাবে।"
-    },
-    {
-      "id": "nature-bengal",
-      "title": "প্রকৃতি ও ঋতু",
-      "text": "ষড়ঋতুর দেশ বাংলাদেশে প্রতিটি ঋতু নিজস্ব রূপ ও রঙ নিয়ে হাজির হয়। গ্রীষ্মের তীব্র রোদের পর বর্ষার ঝুম বৃষ্টি প্রকৃতিকে সজীব করে তোলে। শরতের কাশফুল, শীতের কুয়াশা আর বসন্তের কোকিলের ডাক মানুষের মনকে আনন্দিত করে।"
+      "title": "তথ্যপ্রযুক্তি ও প্রশাসন",
+      "text": "আধুনিক তথ্যপ্রযুক্তির যুগে কৃত্রিম বুদ্ধিমত্তা, সফটওয়্যার প্রকৌশল ও ডেটা বিশ্লেষণ কর্মক্ষেত্রে নতুন দিগন্ত উন্মোচন করেছে। রাষ্ট্রীয় প্রতিষ্ঠানসমূহে দক্ষ জনবল তৈরি ও স্বয়ংক্রিয় সেবা প্রদানের মাধ্যমে নাগরিক ভোগান্তি হ্রাস করা সম্ভব হচ্ছে। বিজ্ঞান ও প্রযুক্তির যথাযথ প্রয়োগ জাতীয় অগ্রগতিকে ত্বরান্বিত করে।"
     }
   ],
   "english": [
     {
+      "id": "govt-operator",
+      "title": "Official Correspondence (Govt Exam)",
+      "text": "Accurate typing speed and document formatting are essential skills for Computer Operators in government ministries and public administration. Every official memorandum, circular, and quarterly report must be prepared without spelling errors or missing punctuation. Consistent practice on longer passages builds steady rhythm, reduces backspace corrections, and helps candidates achieve thirty words per minute with ninety-five percent accuracy."
+    },
+    {
       "id": "craft-precision",
       "title": "Precision & Flow",
-      "text": "Consistent accuracy always beats raw bursts of speed. Keep your fingers anchored on the home row, look two words ahead in the line, and let rhythm guide every keystroke across longer passages."
+      "text": "Consistent accuracy always beats raw bursts of speed. Keep your fingers anchored on the home row, look two words ahead in the line, and let rhythm guide every keystroke across longer passages. Careful attention to detail ensures reliable records, clear communication, and confident performance under timed examination conditions."
     },
     {
       "id": "systems-engineering",
-      "title": "Systems Craft",
-      "text": "Great software feels instantaneous because every millisecond between user input and visual feedback is protected. Measure real latency, eliminate layout shifts, and keep interfaces calm under pressure."
+      "title": "Digital Administration",
+      "text": "Modern public offices rely on fast digital workflows, structured spreadsheets, and secure record management systems. Great software feels instantaneous because every millisecond between user input and visual feedback is protected. Measure real latency, maintain clean data, and keep every document well organized under pressure."
     }
   ]
 }

@@ -15,6 +15,15 @@ import {
   LuX,
 } from "react-icons/lu";
 import { useCountUp } from "@/hooks/useCountUp";
+import {
+  Area,
+  AreaChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 import type { FinalResult } from "@/lib/engines/coreEngine";
 import { normalizeText } from "@/lib/engines/graphemeEngine";
 import { calculateSkillScore, getSkillLevel } from "@/lib/skillScore";
@@ -35,6 +44,46 @@ interface ResultScreenProps {
 
 const NICKNAME_KEY = "banglatype:nickname";
 
+interface TelemetryPoint {
+  sec: string;
+  wpm: number;
+  raw: number;
+  errors: number;
+}
+
+function TelemetryTooltip({
+  active,
+  payload,
+  label,
+}: {
+  active?: boolean;
+  payload?: Array<{ payload?: TelemetryPoint }>;
+  label?: string;
+}) {
+  const point = payload?.[0]?.payload;
+  if (!active || !point) return null;
+
+  return (
+    <div className="rounded-lg border border-border bg-surface px-3 py-2 text-xs font-mono tabular-nums">
+      <div className="text-text-faint mb-1">{label}</div>
+      <div className="flex items-center justify-between gap-4">
+        <span className="text-text-dim">WPM</span>
+        <span className="font-bold text-accent">{point.wpm}</span>
+      </div>
+      <div className="flex items-center justify-between gap-4">
+        <span className="text-text-dim">Raw</span>
+        <span className="text-text">{point.raw}</span>
+      </div>
+      {point.errors > 0 && (
+        <div className="flex items-center justify-between gap-4">
+          <span className="text-text-dim">Errors</span>
+          <span className="font-semibold text-danger">{point.errors}</span>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function DualTelemetryChart({
   wpmSamples,
   rawSamples,
@@ -44,78 +93,83 @@ function DualTelemetryChart({
   rawSamples: number[];
   errorSamples: number[];
 }) {
-  const [hoverIdx, setHoverIdx] = useState<number | null>(null);
-  if (wpmSamples.length < 2) return null;
-
-  const width = 260;
-  const height = 56;
-  const max = Math.max(...wpmSamples, ...rawSamples, 10);
-  const min = Math.min(...wpmSamples, ...rawSamples, 0);
-  const span = Math.max(1, max - min);
-
-  const toPoints = (arr: number[]) =>
-    arr
-      .map((v, i) => {
-        const x = (i / (arr.length - 1)) * (width - 12) + 6;
-        const y = height - 6 - ((v - min) / span) * (height - 12);
-        return `${x.toFixed(1)},${y.toFixed(1)}`;
-      })
-      .join(" ");
-
-  // Detect intervals where error count increased
-  const errMarkers = wpmSamples
-    .map((v, i) => {
+  const data = useMemo<TelemetryPoint[]>(() => {
+    if (wpmSamples.length < 2) return [];
+    return wpmSamples.map((wpm, i) => {
       const prevErr = i > 0 ? (errorSamples[i - 1] ?? 0) : 0;
       const curErr = errorSamples[i] ?? 0;
-      if (curErr <= prevErr) return null;
-      const x = (i / (wpmSamples.length - 1)) * (width - 12) + 6;
-      const y = height - 6 - ((v - min) / span) * (height - 12);
-      return { i, x, y };
-    })
-    .filter(Boolean) as Array<{ i: number; x: number; y: number }>;
+      return {
+        sec: `${i + 1}s`,
+        wpm,
+        raw: rawSamples[i] ?? wpm,
+        errors: Math.max(0, curErr - prevErr),
+      };
+    });
+  }, [wpmSamples, rawSamples, errorSamples]);
+
+  if (data.length < 2) return null;
 
   return (
-    <div className="isolated-widget flex items-center gap-3">
-      {hoverIdx !== null && (
-        <span className="font-mono text-[11px] text-text-dim tabular-nums">
-          {wpmSamples[hoverIdx]} wpm · {rawSamples[hoverIdx] ?? wpmSamples[hoverIdx]} raw
-        </span>
-      )}
-      <svg
-        width={width}
-        height={height}
-        viewBox={`0 0 ${width} ${height}`}
-        className="shrink-0 cursor-crosshair"
-        onPointerMove={(e) => {
-          const rect = e.currentTarget.getBoundingClientRect();
-          const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-          setHoverIdx(Math.round(ratio * (wpmSamples.length - 1)));
-        }}
-        onPointerLeave={() => setHoverIdx(null)}
-      >
-        {rawSamples.length === wpmSamples.length && (
-          <polyline
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeDasharray="3 3"
-            className="text-text-faint"
-            points={toPoints(rawSamples)}
+    <div className="isolated-widget w-full h-44 pt-2">
+      <ResponsiveContainer width="100%" height="100%">
+        <AreaChart data={data} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
+          <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="3 3" />
+          <XAxis
+            dataKey="sec"
+            tickLine={false}
+            axisLine={false}
+            tick={{ fill: "var(--text-faint)", fontSize: 11, fontFamily: "var(--font-mono)" }}
+            minTickGap={24}
           />
-        )}
-        <polyline
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className="text-accent"
-          points={toPoints(wpmSamples)}
-        />
-        {errMarkers.map((m) => (
-          <circle key={m.i} cx={m.x} cy={m.y} r="2.8" className="fill-danger" />
-        ))}
-      </svg>
+          <YAxis
+            tickLine={false}
+            axisLine={false}
+            tick={{ fill: "var(--text-faint)", fontSize: 11, fontFamily: "var(--font-mono)" }}
+            width={40}
+          />
+          <Tooltip content={<TelemetryTooltip />} />
+          <Area
+            type="monotone"
+            dataKey="raw"
+            stroke="var(--text-faint)"
+            strokeWidth={1.5}
+            strokeDasharray="4 4"
+            fill="transparent"
+            isAnimationActive={false}
+          />
+          <Area
+            type="monotone"
+            dataKey="wpm"
+            stroke="var(--accent)"
+            strokeWidth={2.2}
+            fill="var(--accent)"
+            fillOpacity={0.12}
+            isAnimationActive={false}
+            dot={(props) => {
+              const { cx, cy, payload } = props as {
+                cx?: number;
+                cy?: number;
+                payload?: TelemetryPoint;
+              };
+              if (!payload || payload.errors <= 0 || cx === undefined || cy === undefined) {
+                return <g key={`empty-${props.index}`} />;
+              }
+              return (
+                <circle
+                  key={`err-${props.index}`}
+                  cx={cx}
+                  cy={cy}
+                  r={3.5}
+                  fill="var(--danger)"
+                  stroke="var(--bg)"
+                  strokeWidth={1.5}
+                />
+              );
+            }}
+            activeDot={{ r: 4, fill: "var(--accent)", stroke: "var(--bg)", strokeWidth: 1.5 }}
+          />
+        </AreaChart>
+      </ResponsiveContainer>
     </div>
   );
 }
@@ -188,7 +242,8 @@ export default function ResultScreen({
   );
 
   const isExamEval = settings.testMode === "passage" || settings.duration >= 180;
-  const examPassed = result.wpm >= 25 && result.accuracy >= 95;
+  const targetWpm = settings.language === "english" ? 30 : 25;
+  const examPassed = result.wpm >= targetWpm && result.accuracy >= 95;
 
   const canSubmitLeaderboard =
     Boolean(sessionToken) &&
@@ -301,28 +356,46 @@ export default function ResultScreen({
           </div>
         </div>
 
-        {/* Secondary telemetry + Dual-Curve WPM/Error Chart */}
-        <div className="py-4 border-b border-border flex flex-wrap items-center justify-between gap-4 text-xs">
-          <div className="flex flex-wrap items-center gap-5 font-mono text-text-dim tabular-nums">
-            <span>
-              Raw <strong className="text-text">{animRawWpm}</strong>
-            </span>
-            <span>
-              CPM <strong className="text-text">{animCpm}</strong>
-            </span>
-            <span>
-              Backspaces <strong className="text-text">{animBackspaces}</strong>
-            </span>
-            {isExamEval && (
-              <span
-                className={`px-2 py-0.5 rounded border text-[11px] font-semibold ${
-                  examPassed
-                    ? "border-emerald-500 bg-surface-2 text-emerald-400"
-                    : "border-danger bg-surface-2 text-danger"
-                }`}
-              >
-                Govt Exam: {examPassed ? "PASS (≥25 WPM & ≥95%)" : "Needs ≥25 WPM & ≥95%"}
+        {/* Secondary telemetry + Dual-Curve WPM/Error Area Chart */}
+        <div className="py-4 border-b border-border flex flex-col gap-3 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="flex flex-wrap items-center gap-5 font-mono text-text-dim tabular-nums">
+              <span>
+                Raw <strong className="text-text">{animRawWpm}</strong>
               </span>
+              <span>
+                CPM <strong className="text-text">{animCpm}</strong>
+              </span>
+              <span>
+                Backspaces <strong className="text-text">{animBackspaces}</strong>
+              </span>
+              {isExamEval && (
+                <span
+                  className={`px-2 py-0.5 rounded border text-[11px] font-semibold ${
+                    examPassed
+                      ? "border-emerald-500 bg-surface-2 text-emerald-400"
+                      : "border-danger bg-surface-2 text-danger"
+                  }`}
+                >
+                  Govt Exam: {examPassed ? `PASS (≥${targetWpm} WPM & ≥95%)` : `Needs ≥${targetWpm} WPM & ≥95%`}
+                </span>
+              )}
+            </div>
+            {result.wpmSamples.length >= 2 && (
+              <div className="flex items-center gap-4 font-mono text-[11px] text-text-faint">
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="w-3 h-0.5 bg-accent inline-block" />
+                  WPM
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="w-3 border-t border-dashed border-text-faint inline-block" />
+                  Raw
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-danger inline-block" />
+                  Error
+                </span>
+              </div>
             )}
           </div>
           <DualTelemetryChart

@@ -66,9 +66,20 @@ export default function HomePage() {
 
   useEffect(() => {
     const loaded = loadSettings(DEFAULT_SETTINGS);
-    const normalizedDuration = loaded.duration === 60 ? 60 : 30;
     const normalizedMode =
-      loaded.testMode === "alphabet" || loaded.testMode === "custom" ? loaded.testMode : "time";
+      loaded.testMode === "passage" ||
+      loaded.testMode === "alphabet" ||
+      loaded.testMode === "custom"
+        ? loaded.testMode
+        : "time";
+    const normalizedDuration =
+      normalizedMode === "passage"
+        ? loaded.duration === 300
+          ? 300
+          : 180
+        : loaded.duration === 60
+          ? 60
+          : 30;
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setSettings({
       ...loaded,

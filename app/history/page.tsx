@@ -2,6 +2,15 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { LuFlame, LuGauge, LuListChecks, LuTrophy } from "react-icons/lu";
+import {
+  Area,
+  AreaChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 import AdSlot from "@/components/ads/AdSlot";
 import { getMistakeHeatmap, getStreak, loadHistory } from "@/lib/storage";
 import type { TestHistoryEntry } from "@/lib/types";
@@ -15,46 +24,98 @@ function formatDate(iso: string): string {
   });
 }
 
-function WpmHistoryTrend({ entries }: { entries: TestHistoryEntry[] }) {
-  const recent = useMemo(() => entries.slice(0, 20).reverse(), [entries]);
-  if (recent.length < 2) return null;
+interface HistoryChartPoint {
+  label: string;
+  date: string;
+  wpm: number;
+  accuracy: number;
+  mode: string;
+}
 
-  const width = 520;
-  const height = 64;
-  const wpms = recent.map((e) => e.wpm);
-  const max = Math.max(...wpms, 10);
-  const min = Math.min(...wpms, 0);
-  const span = Math.max(1, max - min);
-
-  const points = wpms
-    .map((v, i) => {
-      const x = (i / (wpms.length - 1)) * (width - 16) + 8;
-      const y = height - 8 - ((v - min) / span) * (height - 16);
-      return `${x.toFixed(1)},${y.toFixed(1)}`;
-    })
-    .join(" ");
+function HistoryTooltip({
+  active,
+  payload,
+}: {
+  active?: boolean;
+  payload?: Array<{ payload?: HistoryChartPoint }>;
+}) {
+  const point = payload?.[0]?.payload;
+  if (!active || !point) return null;
 
   return (
-    <div className="border-b border-border pb-5 flex flex-wrap items-center justify-between gap-4">
-      <div>
+    <div className="rounded-lg border border-border bg-surface px-3 py-2 text-xs font-mono tabular-nums">
+      <div className="text-text-faint mb-1">{point.date} · {point.mode}</div>
+      <div className="flex items-center justify-between gap-4">
+        <span className="text-text-dim">WPM</span>
+        <span className="font-bold text-accent">{point.wpm}</span>
+      </div>
+      <div className="flex items-center justify-between gap-4">
+        <span className="text-text-dim">Accuracy</span>
+        <span className="text-text">{point.accuracy}%</span>
+      </div>
+    </div>
+  );
+}
+
+function WpmHistoryTrend({ entries }: { entries: TestHistoryEntry[] }) {
+  const recent = useMemo(() => entries.slice(0, 20).reverse(), [entries]);
+  const data = useMemo<HistoryChartPoint[]>(
+    () =>
+      recent.map((e, i) => ({
+        label: `#${i + 1}`,
+        date: formatDate(e.date),
+        wpm: e.wpm,
+        accuracy: e.accuracy,
+        mode: e.language === "bangla" ? e.keyboardMode : "English",
+      })),
+    [recent]
+  );
+
+  if (data.length < 2) return null;
+
+  const max = Math.max(...recent.map((e) => e.wpm), 10);
+
+  return (
+    <div className="border-b border-border pb-5 flex flex-col gap-3">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
         <div className="font-mono text-[11px] font-semibold text-text-faint uppercase tracking-wider">
           WPM Progression
         </div>
-        <div className="text-xs text-text-dim mt-1">
-          Last {recent.length} tests · Peak {max} WPM
+        <div className="font-mono text-xs text-text-dim tabular-nums">
+          Last {recent.length} tests · Peak <strong className="text-accent">{max} WPM</strong>
         </div>
       </div>
-      <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} className="max-w-full">
-        <polyline
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className="text-accent"
-          points={points}
-        />
-      </svg>
+      <div className="w-full h-48">
+        <ResponsiveContainer width="100%" height="100%">
+          <AreaChart data={data} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
+            <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="3 3" />
+            <XAxis
+              dataKey="label"
+              tickLine={false}
+              axisLine={false}
+              tick={{ fill: "var(--text-faint)", fontSize: 11, fontFamily: "var(--font-mono)" }}
+              minTickGap={16}
+            />
+            <YAxis
+              tickLine={false}
+              axisLine={false}
+              tick={{ fill: "var(--text-faint)", fontSize: 11, fontFamily: "var(--font-mono)" }}
+              width={40}
+            />
+            <Tooltip content={<HistoryTooltip />} />
+            <Area
+              type="monotone"
+              dataKey="wpm"
+              stroke="var(--accent)"
+              strokeWidth={2.2}
+              fill="var(--accent)"
+              fillOpacity={0.14}
+              isAnimationActive={false}
+              activeDot={{ r: 4, fill: "var(--accent)", stroke: "var(--bg)", strokeWidth: 1.5 }}
+            />
+          </AreaChart>
+        </ResponsiveContainer>
+      </div>
     </div>
   );
 }

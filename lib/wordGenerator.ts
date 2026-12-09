@@ -59,9 +59,16 @@ export function generateWords(
 export function generatePassageWords(language: Language, seed?: string): string[] {
   const list = language === "english" ? passagesData.english : passagesData.bangla;
   const rng = seed ? mulberry32(hashStringSeed(seed)) : Math.random;
-  const chosen = list[Math.floor(rng() * list.length)] ?? list[0];
-  const secondary = list[(list.indexOf(chosen) + 1) % list.length];
-  return `${chosen.text} ${secondary.text}`.trim().split(/\s+/);
+  const startIdx = Math.floor(rng() * list.length);
+  const words: string[] = [];
+  // Chain passages so a 3m–5m Govt Exam never runs short of words
+  while (words.length < 240) {
+    for (let offset = 0; offset < list.length && words.length < 240; offset++) {
+      const item = list[(startIdx + offset) % list.length];
+      words.push(...item.text.trim().split(/\s+/));
+    }
+  }
+  return words;
 }
 
 export function getTodayDateKey(): string {

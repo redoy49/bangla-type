@@ -29,6 +29,10 @@ export default function StatsPanel({ stats, settings, running, ghostWpm }: Stats
     ? timeRemaining(stats.elapsedMs, settings.duration)
     : settings.duration;
 
+  const isGovtExam = settings.testMode === "passage";
+  const targetWpm = settings.language === "english" ? 30 : 25;
+  const onTarget = stats.wpm >= targetWpm && stats.accuracy >= 95;
+
   return (
     <div className="flex flex-wrap items-center justify-between gap-4">
       <div className="flex items-baseline gap-7 font-mono tabular-nums">
@@ -44,7 +48,15 @@ export default function StatsPanel({ stats, settings, running, ghostWpm }: Stats
           <span className="text-xs font-medium uppercase tracking-wider text-text-dim">ACC</span>
         </span>
       </div>
-      {ghostWpm && ghostWpm > 0 ? (
+      {isGovtExam ? (
+        <span
+          className={`font-mono text-xs tabular-nums ${
+            running && onTarget ? "text-accent font-semibold" : "text-text-dim"
+          }`}
+        >
+          Target: ≥{targetWpm} WPM · ≥95% ACC
+        </span>
+      ) : ghostWpm && ghostWpm > 0 ? (
         <span className="font-mono text-xs text-text-faint tabular-nums">
           Ghost PB: {ghostWpm} WPM
         </span>

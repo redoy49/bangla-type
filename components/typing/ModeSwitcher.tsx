@@ -32,20 +32,31 @@ const TIME_DURATIONS: { value: `${Duration}`; label: string }[] = [
   { value: "60", label: "60s" },
 ];
 
+const EXAM_DURATIONS: { value: `${Duration}`; label: string }[] = [
+  { value: "180", label: "3m" },
+  { value: "300", label: "5m" },
+];
+
 export default function ModeSwitcher({ settings, onChange, locked }: ModeSwitcherProps) {
   const availableKeyboardModes = KEYBOARD_MODES.filter((m) => m.forLanguage === settings.language);
   const presets = getPassagePresets(settings.language);
 
   const testModes: { value: TestMode; label: string }[] = [
     { value: "time", label: "Time" },
+    { value: "passage", label: "Govt Exam" },
     { value: "alphabet", label: settings.language === "bangla" ? "বর্ণমালা" : "Alphabet" },
     { value: "custom", label: "Custom" },
   ];
 
   const activeMode: TestMode =
-    settings.testMode === "alphabet" || settings.testMode === "custom" ? settings.testMode : "time";
+    settings.testMode === "passage" ||
+    settings.testMode === "alphabet" ||
+    settings.testMode === "custom"
+      ? settings.testMode
+      : "time";
 
-  const activeDuration: `${Duration}` = settings.duration === 60 ? "60" : "30";
+  const activeTimeDuration: `${Duration}` = settings.duration === 60 ? "60" : "30";
+  const activeExamDuration: `${Duration}` = settings.duration === 300 ? "300" : "180";
 
   return (
     <div className="flex flex-wrap items-center gap-2 text-sm">
@@ -72,8 +83,16 @@ export default function ModeSwitcher({ settings, onChange, locked }: ModeSwitche
         disabled={locked}
         divided
         onChange={(m) => {
-          if (m === "time" && settings.duration !== 30 && settings.duration !== 60) {
-            onChange({ testMode: m, duration: 30 });
+          if (m === "passage") {
+            onChange({
+              testMode: m,
+              duration: settings.duration === 300 ? 300 : 180,
+            });
+          } else if (m === "time") {
+            onChange({
+              testMode: m,
+              duration: settings.duration === 60 ? 60 : 30,
+            });
           } else {
             onChange({ testMode: m });
           }
@@ -84,7 +103,17 @@ export default function ModeSwitcher({ settings, onChange, locked }: ModeSwitche
         <Segmented
           groupId="duration"
           options={TIME_DURATIONS}
-          value={activeDuration}
+          value={activeTimeDuration}
+          disabled={locked}
+          onChange={(d) => onChange({ duration: Number(d) as Duration })}
+        />
+      )}
+
+      {activeMode === "passage" && (
+        <Segmented
+          groupId="examDuration"
+          options={EXAM_DURATIONS}
+          value={activeExamDuration}
           disabled={locked}
           onChange={(d) => onChange({ duration: Number(d) as Duration })}
         />
