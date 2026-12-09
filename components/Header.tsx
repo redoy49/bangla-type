@@ -50,17 +50,17 @@ export default function Header() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-border bg-bg">
-      <div className="max-w-7xl mx-auto flex items-center justify-between px-6 py-3.5">
-        <Link href="/" className="flex items-center gap-2.5 text-lg font-bold tracking-tight">
+      <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 px-4 sm:px-6 py-3 sm:py-3.5">
+        <Link href="/" className="flex items-center gap-2.5 text-lg font-bold tracking-tight shrink-0">
           <BanglaTypeLogo />
           <span>
             Bangla<span className="text-accent">Type</span>
           </span>
         </Link>
-        <nav className="flex items-center gap-1.5 text-sm text-text-dim">
+        <nav className="flex flex-wrap items-center gap-1 sm:gap-1.5 text-xs sm:text-sm text-text-dim max-w-full">
           <Link
             href="/"
-            className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full transition-colors duration-150 ${
+            className={`flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full whitespace-nowrap transition-colors duration-150 ${
               isTest
                 ? "bg-surface-2 text-text font-medium border border-border"
                 : "hover:bg-surface-2 hover:text-text"
@@ -71,7 +71,7 @@ export default function Header() {
           </Link>
           <Link
             href="/learn"
-            className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full transition-colors duration-150 ${
+            className={`flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full whitespace-nowrap transition-colors duration-150 ${
               isLearn
                 ? "bg-surface-2 text-text font-medium border border-border"
                 : "hover:bg-surface-2 hover:text-text"
@@ -82,7 +82,7 @@ export default function Header() {
           </Link>
           <Link
             href="/leaderboard"
-            className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full transition-colors duration-150 ${
+            className={`flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full whitespace-nowrap transition-colors duration-150 ${
               isLeaderboard
                 ? "bg-surface-2 text-text font-medium border border-border"
                 : "hover:bg-surface-2 hover:text-text"
@@ -93,7 +93,7 @@ export default function Header() {
           </Link>
           <Link
             href="/history"
-            className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full transition-colors duration-150 ${
+            className={`flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full whitespace-nowrap transition-colors duration-150 ${
               isHistory
                 ? "bg-surface-2 text-text font-medium border border-border"
                 : "hover:bg-surface-2 hover:text-text"
@@ -102,7 +102,7 @@ export default function Header() {
             <LuChartColumn size={15} />
             History
           </Link>
-          <span className="w-1.5" />
+          <span className="hidden sm:inline-block w-1.5" />
           <ThemeToggle />
         </nav>
       </div>

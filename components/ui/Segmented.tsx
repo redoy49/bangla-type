@@ -35,7 +35,7 @@ export default function Segmented<T extends string>({
   const reduceMotion = useReducedMotion();
 
   return (
-    <div className="relative isolate flex items-center gap-0.5 rounded-full bg-bg border border-border p-0.5">
+    <div className="relative isolate flex flex-wrap items-center gap-0.5 rounded-2xl sm:rounded-full bg-bg border border-border p-0.5 max-w-full">
       {options.map((opt, idx) => {
         const active = opt.value === value;
         const prevActive = idx > 0 && options[idx - 1].value === value;
@@ -43,12 +43,12 @@ export default function Segmented<T extends string>({
 
         return (
           <div key={opt.value} className="flex items-center">
-            {showDivider && <span aria-hidden className="h-3.5 w-px bg-border mx-0.5" />}
+            {showDivider && <span aria-hidden className="hidden sm:inline-block h-3.5 w-px bg-border mx-0.5" />}
             <button
               type="button"
               disabled={disabled}
               onClick={() => onChange(opt.value)}
-              className={`relative px-3.5 py-1 rounded-full text-sm font-medium transition-colors duration-200 ${
+              className={`relative px-2.5 sm:px-3.5 py-1 rounded-full text-xs sm:text-sm font-medium whitespace-nowrap transition-colors duration-200 ${
                 active ? "text-accent-contrast" : "text-text-dim hover:text-text"
               } ${disabled ? "opacity-40 cursor-not-allowed" : "cursor-pointer"}`}
             >

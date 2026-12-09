@@ -45,15 +45,7 @@ export default function AdSlot({ slot, format = "auto", className = "", minHeigh
   }, []);
 
   if (!CLIENT_ID) {
-    return (
-      <div
-        className={`flex items-center justify-center rounded-xl border border-dashed border-border bg-surface/40 px-4 text-center text-text-faint text-xs uppercase tracking-wider ${className}`}
-        style={{ minHeight }}
-        aria-hidden
-      >
-        Ad space reserved
-      </div>
-    );
+    return null;
   }
 
   return (

@@ -209,8 +209,10 @@ const LiveKeyboardDeck = memo(function LiveKeyboardDeck({
           </div>
         </div>
 
-        {/* Keyboard Rows */}
-        {KEY_ROWS.map((row, idx) => (
+        {/* Keyboard Rows + Spacebar (horizontally scrollable on narrow mobile screens) */}
+        <div className="overflow-x-auto pb-1">
+          <div className="w-max mx-auto sm:w-full flex flex-col gap-1.5">
+            {KEY_ROWS.map((row, idx) => (
           <div key={idx} className="flex justify-center gap-1 sm:gap-1.5">
             {row.map((k) => {
               const isPressed = activeKeyCode === k.code;
@@ -274,6 +276,8 @@ const LiveKeyboardDeck = memo(function LiveKeyboardDeck({
             }`}
           >
             Space
+          </div>
+        </div>
           </div>
         </div>
     </div>

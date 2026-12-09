@@ -10,15 +10,15 @@ colors:
 typography:
   h1:
     fontFamily: Geist Mono
-    fontSize: 1.125rem
+    fontSize: 1.25rem
     fontWeight: 700
     lineHeight: 1.2
     letterSpacing: "-0.02em"
   body-md:
-    fontFamily: Noto Sans Bengali
-    fontSize: 1.5rem
-    fontWeight: 500
-    lineHeight: 1.85
+    fontFamily: Commissioner
+    fontSize: 2rem
+    fontWeight: 440
+    lineHeight: 1.625
     letterSpacing: "0em"
 rounded:
   sm: 6px
