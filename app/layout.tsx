@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist_Mono, Noto_Serif_Bengali } from "next/font/google";
+import { Commissioner, Geist_Mono, Noto_Serif_Bengali } from "next/font/google";
 import localFont from "next/font/local";
 import Script from "next/script";
 import "./globals.css";
@@ -10,6 +10,11 @@ const ADSENSE_CLIENT_ID = process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID;
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
+  subsets: ["latin"],
+});
+
+const commissioner = Commissioner({
+  variable: "--font-commissioner",
   subsets: ["latin"],
 });
 
@@ -39,12 +44,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${geistMono.variable} ${solaimanLipi.variable} ${notoSerifBengali.variable} h-full antialiased`}
+      className={`${geistMono.variable} ${commissioner.variable} ${solaimanLipi.variable} ${notoSerifBengali.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-bg text-text">
-        <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
-          <div className="absolute -top-40 left-1/2 -translate-x-1/2 w-[60rem] h-[60rem] rounded-full bg-accent/[0.07] blur-[120px]" />
-        </div>
         {ADSENSE_CLIENT_ID && (
           <Script
             async

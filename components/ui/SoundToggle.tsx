@@ -28,7 +28,7 @@ export default function SoundToggle({
   }
 
   return (
-    <div className="h-9 flex items-center gap-2 px-2 rounded-full bg-surface-2/70 border border-border/70 shrink-0">
+    <div className="h-8 flex items-center gap-2 px-2.5 rounded-full bg-bg border border-border shrink-0">
       <button
         type="button"
         onClick={handleMuteToggle}
@@ -37,7 +37,7 @@ export default function SoundToggle({
         aria-pressed={enabled && volume > 0}
         className={`w-6 h-6 flex items-center justify-center rounded-full transition-colors duration-150 cursor-pointer ${
           enabled && volume > 0
-            ? "bg-accent/15 text-accent hover:bg-accent/25"
+            ? "bg-surface-2 text-accent"
             : "text-text-dim hover:text-accent"
         }`}
       >

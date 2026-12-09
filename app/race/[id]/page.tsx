@@ -153,80 +153,76 @@ export default function RaceRoomPage() {
 
   return (
     <div className="flex-1 max-w-7xl w-full mx-auto px-6 py-8 flex flex-col gap-6">
-      <div className="tray-recessed">
-        <div className="border-gradient-1px rounded-[11px] bg-surface px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3 flex-wrap">
-            <span className="inline-flex items-center gap-1.5 font-mono text-sm font-semibold text-accent">
-              <LuSwords size={16} />
-              1v1 Race · #{room.id}
-            </span>
-            <input
-              type="text"
-              value={nickname}
-              maxLength={24}
-              onChange={(e) => {
-                setNickname(e.target.value);
-                localStorage.setItem(NICKNAME_KEY, e.target.value);
-              }}
-              placeholder="Your nickname"
-              className="px-2.5 py-1 rounded-lg bg-surface-2 border border-border text-xs text-text outline-none focus:border-accent w-36"
+      <div className="rounded-2xl border border-border bg-surface px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3 flex-wrap">
+          <span className="inline-flex items-center gap-1.5 font-mono text-sm font-semibold text-accent">
+            <LuSwords size={16} />
+            1v1 Race · #{room.id}
+          </span>
+          <input
+            type="text"
+            value={nickname}
+            maxLength={24}
+            onChange={(e) => {
+              setNickname(e.target.value);
+              localStorage.setItem(NICKNAME_KEY, e.target.value);
+            }}
+            placeholder="Your nickname"
+            className="px-2.5 py-1 rounded-lg bg-bg border border-border text-xs text-text outline-none focus:border-accent w-36"
+          />
+          {room.language === "bangla" && (
+            <Segmented
+              groupId="race-kbd"
+              options={[
+                { value: "bijoy", label: "Bijoy" },
+                { value: "avro", label: "Avro" },
+              ]}
+              value={keyboardMode}
+              disabled={test.status === "running"}
+              onChange={(m) => setKeyboardMode(m)}
             />
-            {room.language === "bangla" && (
-              <Segmented
-                groupId="race-kbd"
-                options={[
-                  { value: "bijoy", label: "Bijoy" },
-                  { value: "avro", label: "Avro" },
-                ]}
-                value={keyboardMode}
-                disabled={test.status === "running"}
-                onChange={(m) => setKeyboardMode(m)}
-              />
-            )}
-          </div>
-
-          <button
-            type="button"
-            onClick={copyInvite}
-            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-surface-2 border border-border text-xs font-medium hover:border-accent/40 cursor-pointer"
-          >
-            {copied ? <LuCheck size={14} className="text-accent" /> : <LuCopy size={14} />}
-            {copied ? "Invite link copied!" : "Copy invite link"}
-          </button>
+          )}
         </div>
+
+        <button
+          type="button"
+          onClick={copyInvite}
+          className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-bg border border-border text-xs font-medium hover:border-accent cursor-pointer"
+        >
+          {copied ? <LuCheck size={14} className="text-accent" /> : <LuCopy size={14} />}
+          {copied ? "Invite link copied!" : "Copy invite link"}
+        </button>
       </div>
 
       {/* Live Racer Progress Bars */}
-      <div className="tray-recessed">
-        <div className="border-gradient-1px rounded-[11px] bg-surface p-4 flex flex-col gap-3">
-          {players.length === 0 ? (
-            <span className="text-xs text-text-dim">
-              Share the invite link and start typing — racers appear here in real time.
-            </span>
-          ) : (
-            players.map((p, idx) => (
-              <div key={p.playerId} className="flex flex-col gap-1">
-                <div className="flex items-center justify-between text-xs font-mono">
-                  <span className="flex items-center gap-1.5 text-text font-medium">
-                    {p.finished && idx === 0 && <LuTrophy size={13} className="text-accent" />}
-                    {p.nickname} {p.playerId === playerId && <span className="text-accent">(You)</span>}
-                  </span>
-                  <span className="text-text-dim tabular-nums">
-                    {p.wpm} wpm · {p.accuracy}% · {p.progress}%
-                  </span>
-                </div>
-                <div className="h-2 rounded-full bg-surface-2 overflow-hidden">
-                  <div
-                    className={`h-full rounded-full transition-all duration-200 ${
-                      p.playerId === playerId ? "bg-accent" : "bg-text-dim/60"
-                    }`}
-                    style={{ width: `${Math.max(4, p.progress)}%` }}
-                  />
-                </div>
+      <div className="border-y border-border py-4 flex flex-col gap-3">
+        {players.length === 0 ? (
+          <span className="text-xs text-text-dim">
+            Share the invite link and start typing — racers appear here in real time.
+          </span>
+        ) : (
+          players.map((p, idx) => (
+            <div key={p.playerId} className="flex flex-col gap-1">
+              <div className="flex items-center justify-between text-xs font-mono">
+                <span className="flex items-center gap-1.5 text-text font-medium">
+                  {p.finished && idx === 0 && <LuTrophy size={13} className="text-accent" />}
+                  {p.nickname} {p.playerId === playerId && <span className="text-accent">(You)</span>}
+                </span>
+                <span className="text-text-dim tabular-nums">
+                  {p.wpm} wpm · {p.accuracy}% · {p.progress}%
+                </span>
               </div>
-            ))
-          )}
-        </div>
+              <div className="h-2 rounded-full bg-surface-2 overflow-hidden">
+                <div
+                  className={`h-full rounded-full transition-all duration-200 ${
+                    p.playerId === playerId ? "bg-accent" : "bg-text-dim"
+                  }`}
+                  style={{ width: `${Math.max(4, p.progress)}%` }}
+                />
+              </div>
+            </div>
+          ))
+        )}
       </div>
 
       {test.status !== "finished" ? (
@@ -247,23 +243,21 @@ export default function RaceRoomPage() {
           onCompositionEnd={test.handleCompositionEnd}
         />
       ) : (
-        <div className="tray-recessed">
-          <div className="border-gradient-1px rounded-[11px] bg-surface p-6 flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <div className="font-mono text-xs uppercase tracking-wider text-text-faint">
-                Race Complete
-              </div>
-              <div className="font-mono text-3xl font-bold text-accent mt-1">
-                {test.result?.wpm} WPM · {test.result?.accuracy}%
-              </div>
+        <div className="border-y border-border py-6 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <div className="font-mono text-xs uppercase tracking-wider text-text-faint">
+              Race Complete
             </div>
-            <Link
-              href="/"
-              className="px-4 py-2 rounded-full bg-accent text-accent-contrast text-sm font-semibold"
-            >
-              Back to Home
-            </Link>
+            <div className="font-mono text-3xl font-bold text-accent mt-1">
+              {test.result?.wpm} WPM · {test.result?.accuracy}%
+            </div>
           </div>
+          <Link
+            href="/"
+            className="px-4 py-2 rounded-full bg-accent text-accent-contrast text-sm font-semibold"
+          >
+            Back to Home
+          </Link>
         </div>
       )}
     </div>

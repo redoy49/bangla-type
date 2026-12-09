@@ -14,7 +14,6 @@ import {
   LuTrophy,
   LuX,
 } from "react-icons/lu";
-import PointerFlashlight from "@/components/ui/PointerFlashlight";
 import { useCountUp } from "@/hooks/useCountUp";
 import type { FinalResult } from "@/lib/engines/coreEngine";
 import { normalizeText } from "@/lib/engines/graphemeEngine";
@@ -263,204 +262,200 @@ export default function ResultScreen({
       initial={reduceMotion ? false : { opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-      className="flex flex-col gap-4"
+      className="flex flex-col gap-6"
     >
-      <PointerFlashlight>
-        <div className="border-gradient-1px rounded-[11px] bg-surface overflow-hidden flex flex-col">
-          {/* Swiss 4-column primary stat strip */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 border-b border-border">
-            <div className="p-5 border-b sm:border-b-0 border-r border-border flex flex-col gap-1">
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-mono text-[11px] uppercase tracking-wider text-text-faint">WPM</span>
-                {isPersonalBest && (
-                  <span className="text-[10px] font-semibold uppercase tracking-wider text-accent bg-accent/15 px-1.5 py-0.5 rounded">
-                    Best
-                  </span>
-                )}
-              </div>
-              <span className="font-mono text-3xl font-bold text-accent tabular-nums">{animWpm}</span>
-            </div>
-
-            <div className="p-5 border-b sm:border-b-0 sm:border-r border-border flex flex-col gap-1">
-              <span className="font-mono text-[11px] uppercase tracking-wider text-text-faint">Accuracy</span>
-              <span className="font-mono text-3xl font-bold text-text tabular-nums">{animAccuracy}%</span>
-            </div>
-
-            <div className="p-5 border-r border-border flex flex-col gap-1">
-              <span className="font-mono text-[11px] uppercase tracking-wider text-text-faint">Consistency</span>
-              <span className="font-mono text-3xl font-bold text-text tabular-nums">{animConsistency}%</span>
-            </div>
-
-            <div className="p-5 flex flex-col gap-1">
-              <span className="font-mono text-[11px] uppercase tracking-wider text-text-faint">Skill Score</span>
-              <div className="flex items-baseline gap-2 flex-wrap">
-                <span className="font-mono text-3xl font-bold text-accent tabular-nums">{animSkillScore}</span>
-                <span className="inline-flex items-center gap-1 text-xs text-text-dim">
-                  <LuTrophy size={12} className="text-accent" />
-                  {skillLevel}
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* Secondary telemetry + Dual-Curve WPM/Error Chart */}
-          <div className="px-5 py-3.5 border-b border-border/70 bg-bg/35 flex flex-wrap items-center justify-between gap-4 text-xs">
-            <div className="flex flex-wrap items-center gap-5 font-mono text-text-dim tabular-nums">
-              <span>
-                Raw <strong className="text-text">{animRawWpm}</strong>
-              </span>
-              <span>
-                CPM <strong className="text-text">{animCpm}</strong>
-              </span>
-              <span>
-                Backspaces <strong className="text-text">{animBackspaces}</strong>
-              </span>
-              {isExamEval && (
-                <span
-                  className={`px-2 py-0.5 rounded border text-[11px] font-semibold ${
-                    examPassed
-                      ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-400"
-                      : "border-danger/40 bg-danger/10 text-danger"
-                  }`}
-                >
-                  Govt Exam: {examPassed ? "PASS (≥25 WPM & ≥95%)" : "Needs ≥25 WPM & ≥95%"}
+      <div className="flex flex-col">
+        {/* Swiss 4-column primary stat strip */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 border-y border-border">
+          <div className="py-5 pr-5 border-b sm:border-b-0 border-r border-border flex flex-col gap-1">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-mono text-[11px] uppercase tracking-wider text-text-faint">WPM</span>
+              {isPersonalBest && (
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-accent-contrast bg-accent px-1.5 py-0.5 rounded">
+                  Best
                 </span>
               )}
             </div>
-            <DualTelemetryChart
-              wpmSamples={result.wpmSamples}
-              rawSamples={result.rawWpmSamples}
-              errorSamples={result.errorSamples}
-            />
+            <span className="font-mono text-3xl font-bold text-accent tabular-nums">{animWpm}</span>
           </div>
 
-          {/* Bottom action, weak-keys, PNG export & Mistake Replay dock */}
-          <div className="p-5 flex flex-wrap items-center justify-between gap-4">
-            <div className="flex flex-wrap items-center gap-2">
-              {weakChars.length > 0 ? (
-                <>
-                  <span className="font-mono text-[11px] uppercase tracking-wider text-text-faint mr-1">
-                    Mistakes
-                  </span>
-                  {weakChars.map(([ch, count]) => (
-                    <span
-                      key={ch}
-                      title={`${count} mistakes`}
-                      className="inline-flex items-center justify-center min-w-8 h-8 px-2 rounded-lg bg-danger/10 border border-danger/35 text-text text-base"
-                      style={{
-                        fontFamily:
-                          settings.language === "bangla" ? "var(--font-bangla)" : "var(--font-mono)",
-                      }}
-                    >
-                      {ch}
-                    </span>
-                  ))}
-                </>
-              ) : (
-                <span className="text-xs text-text-dim">Clean run — zero character mistakes.</span>
-              )}
-            </div>
+          <div className="p-5 border-b sm:border-b-0 sm:border-r border-border flex flex-col gap-1">
+            <span className="font-mono text-[11px] uppercase tracking-wider text-text-faint">Accuracy</span>
+            <span className="font-mono text-3xl font-bold text-text tabular-nums">{animAccuracy}%</span>
+          </div>
 
-            <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                onClick={onRestart}
-                className="flex items-center gap-2 px-4 py-2 rounded-full bg-accent text-accent-contrast text-sm font-semibold transition-colors duration-150 hover:bg-accent-hover cursor-pointer"
-              >
-                <LuRotateCcw size={15} />
-                Restart <span className="opacity-75 font-normal">(Esc)</span>
-              </button>
-              {onPracticeWeak && weakChars.length > 0 && (
-                <button
-                  type="button"
-                  onClick={onPracticeWeak}
-                  className="flex items-center gap-2 px-3.5 py-2 rounded-full bg-surface-2 border border-border text-text text-sm font-medium transition-colors duration-150 hover:border-accent/40 cursor-pointer"
-                >
-                  <LuTarget size={15} className="text-accent" />
-                  Practice weak
-                </button>
-              )}
-              <button
-                type="button"
-                {...({ commandfor: replayDialogId, command: "show-modal" } as Record<string, string>)}
-                className="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-surface-2 border border-border text-text text-sm font-medium transition-colors duration-150 hover:border-accent/40 cursor-pointer"
-              >
-                <LuEye size={15} />
-                Review words
-              </button>
-              <button
-                type="button"
-                disabled={exporting}
-                onClick={handleDownloadPng}
-                className="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-surface-2 border border-border text-text text-sm font-medium transition-colors duration-150 hover:border-accent/40 cursor-pointer disabled:opacity-50"
-              >
-                <LuDownload size={15} />
-                {exporting ? "Saving…" : "PNG Card"}
-              </button>
-              <button
-                type="button"
-                onClick={handleShare}
-                className="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-surface-2 border border-border text-text text-sm font-medium transition-colors duration-150 hover:border-accent/40 cursor-pointer"
-              >
-                {copied ? <LuCheck size={15} /> : <LuShare2 size={15} />}
-                {copied ? "Copied!" : "Share"}
-              </button>
+          <div className="py-5 pr-5 sm:px-5 border-r border-border flex flex-col gap-1">
+            <span className="font-mono text-[11px] uppercase tracking-wider text-text-faint">Consistency</span>
+            <span className="font-mono text-3xl font-bold text-text tabular-nums">{animConsistency}%</span>
+          </div>
+
+          <div className="py-5 pl-5 flex flex-col gap-1">
+            <span className="font-mono text-[11px] uppercase tracking-wider text-text-faint">Skill Score</span>
+            <div className="flex items-baseline gap-2 flex-wrap">
+              <span className="font-mono text-3xl font-bold text-accent tabular-nums">{animSkillScore}</span>
+              <span className="inline-flex items-center gap-1 text-xs text-text-dim">
+                <LuTrophy size={12} className="text-accent" />
+                {skillLevel}
+              </span>
             </div>
           </div>
         </div>
-      </PointerFlashlight>
+
+        {/* Secondary telemetry + Dual-Curve WPM/Error Chart */}
+        <div className="py-4 border-b border-border flex flex-wrap items-center justify-between gap-4 text-xs">
+          <div className="flex flex-wrap items-center gap-5 font-mono text-text-dim tabular-nums">
+            <span>
+              Raw <strong className="text-text">{animRawWpm}</strong>
+            </span>
+            <span>
+              CPM <strong className="text-text">{animCpm}</strong>
+            </span>
+            <span>
+              Backspaces <strong className="text-text">{animBackspaces}</strong>
+            </span>
+            {isExamEval && (
+              <span
+                className={`px-2 py-0.5 rounded border text-[11px] font-semibold ${
+                  examPassed
+                    ? "border-emerald-500 bg-surface-2 text-emerald-400"
+                    : "border-danger bg-surface-2 text-danger"
+                }`}
+              >
+                Govt Exam: {examPassed ? "PASS (≥25 WPM & ≥95%)" : "Needs ≥25 WPM & ≥95%"}
+              </span>
+            )}
+          </div>
+          <DualTelemetryChart
+            wpmSamples={result.wpmSamples}
+            rawSamples={result.rawWpmSamples}
+            errorSamples={result.errorSamples}
+          />
+        </div>
+
+        {/* Bottom action, weak-keys, PNG export & Mistake Replay dock */}
+        <div className="py-4 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center gap-2">
+            {weakChars.length > 0 ? (
+              <>
+                <span className="font-mono text-[11px] uppercase tracking-wider text-text-faint mr-1">
+                  Mistakes
+                </span>
+                {weakChars.map(([ch, count]) => (
+                  <span
+                    key={ch}
+                    title={`${count} mistakes`}
+                    className="inline-flex items-center justify-center min-w-8 h-8 px-2 rounded-lg bg-surface-2 border border-danger text-text text-base"
+                    style={{
+                      fontFamily:
+                        settings.language === "bangla" ? "var(--font-bangla)" : "var(--font-mono)",
+                    }}
+                  >
+                    {ch}
+                  </span>
+                ))}
+              </>
+            ) : (
+              <span className="text-xs text-text-dim">Clean run — zero character mistakes.</span>
+            )}
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={onRestart}
+              className="flex items-center gap-2 px-4 py-2 rounded-full bg-accent text-accent-contrast text-sm font-semibold transition-colors duration-150 hover:bg-accent-hover cursor-pointer"
+            >
+              <LuRotateCcw size={15} />
+              Restart <span className="opacity-75 font-normal">(Esc)</span>
+            </button>
+            {onPracticeWeak && weakChars.length > 0 && (
+              <button
+                type="button"
+                onClick={onPracticeWeak}
+                className="flex items-center gap-2 px-3.5 py-2 rounded-full bg-surface border border-border text-text text-sm font-medium transition-colors duration-150 hover:border-accent cursor-pointer"
+              >
+                <LuTarget size={15} className="text-accent" />
+                Practice weak
+              </button>
+            )}
+            <button
+              type="button"
+              {...({ commandfor: replayDialogId, command: "show-modal" } as Record<string, string>)}
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-surface border border-border text-text text-sm font-medium transition-colors duration-150 hover:border-accent cursor-pointer"
+            >
+              <LuEye size={15} />
+              Review words
+            </button>
+            <button
+              type="button"
+              disabled={exporting}
+              onClick={handleDownloadPng}
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-surface border border-border text-text text-sm font-medium transition-colors duration-150 hover:border-accent cursor-pointer disabled:opacity-50"
+            >
+              <LuDownload size={15} />
+              {exporting ? "Saving…" : "PNG Card"}
+            </button>
+            <button
+              type="button"
+              onClick={handleShare}
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-surface border border-border text-text text-sm font-medium transition-colors duration-150 hover:border-accent cursor-pointer"
+            >
+              {copied ? <LuCheck size={15} /> : <LuShare2 size={15} />}
+              {copied ? "Copied!" : "Share"}
+            </button>
+          </div>
+        </div>
+      </div>
 
       {/* Zero-Login Anti-Cheat Verified Leaderboard Submission Bar */}
       {canSubmitLeaderboard && (
-        <div className="tray-recessed">
-          <div className="border-gradient-1px rounded-[11px] bg-surface px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2 text-xs text-text-dim">
-              <LuShieldCheck size={15} className="text-accent shrink-0" />
-              <span>
-                {settings.testMode === "daily"
-                  ? `Submit verified ${result.wpm} WPM (${result.accuracy}%) to Today's Daily Leaderboard`
-                  : `Submit verified ${result.wpm} WPM (${result.accuracy}%) to Global Leaderboard`}
-              </span>
-            </div>
-
-            {submitState.status === "done" ? (
-              <span className="font-mono text-xs font-semibold text-accent bg-accent/15 border border-accent/35 px-3 py-1.5 rounded-full">
-                ✓ Ranked #{submitState.rank} on Leaderboard
-              </span>
-            ) : (
-              <form onSubmit={handleLeaderboardSubmit} className="flex flex-wrap items-center gap-2">
-                <input
-                  type="text"
-                  required
-                  minLength={2}
-                  maxLength={24}
-                  value={nickname}
-                  onChange={(e) => setNickname(e.target.value)}
-                  aria-label="Your name for leaderboard"
-                  placeholder="Your name (e.g. Tanvir)"
-                  className="px-3 py-1.5 rounded-lg bg-surface-2 border border-border text-sm text-text outline-none focus:border-accent w-44"
-                />
-                <button
-                  type="submit"
-                  disabled={submitState.status === "submitting" || nickname.trim().length < 2}
-                  className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-accent text-accent-contrast text-xs font-semibold hover:bg-accent-hover transition-colors disabled:opacity-50 cursor-pointer"
-                >
-                  <LuSend size={13} />
-                  {submitState.status === "submitting" ? "Verifying…" : "Submit Score"}
-                </button>
-                {submitState.status === "error" && (
-                  <span className="text-xs text-danger">{submitState.message}</span>
-                )}
-              </form>
-            )}
+        <div className="border-t border-border pt-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2 text-xs text-text-dim">
+            <LuShieldCheck size={15} className="text-accent shrink-0" />
+            <span>
+              {settings.testMode === "daily"
+                ? `Submit verified ${result.wpm} WPM (${result.accuracy}%) to Today's Daily Leaderboard`
+                : `Submit verified ${result.wpm} WPM (${result.accuracy}%) to Global Leaderboard`}
+            </span>
           </div>
+
+          {submitState.status === "done" ? (
+            <span className="font-mono text-xs font-semibold text-accent bg-surface-2 border border-accent px-3 py-1.5 rounded-full">
+              ✓ Ranked #{submitState.rank} on Leaderboard
+            </span>
+          ) : (
+            <form onSubmit={handleLeaderboardSubmit} className="flex flex-wrap items-center gap-2">
+              <input
+                type="text"
+                required
+                minLength={2}
+                maxLength={24}
+                value={nickname}
+                onChange={(e) => setNickname(e.target.value)}
+                aria-label="Your name for leaderboard"
+                placeholder="Your name (e.g. Tanvir)"
+                className="px-3 py-1.5 rounded-lg bg-surface border border-border text-sm text-text outline-none focus:border-accent w-44"
+              />
+              <button
+                type="submit"
+                disabled={submitState.status === "submitting" || nickname.trim().length < 2}
+                className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-accent text-accent-contrast text-xs font-semibold hover:bg-accent-hover transition-colors disabled:opacity-50 cursor-pointer"
+              >
+                <LuSend size={13} />
+                {submitState.status === "submitting" ? "Verifying…" : "Submit Score"}
+              </button>
+              {submitState.status === "error" && (
+                <span className="text-xs text-danger">{submitState.message}</span>
+              )}
+            </form>
+          )}
         </div>
       )}
 
       {/* Declarative Mistake Word Replay <dialog> */}
       <dialog
         id={replayDialogId}
-        className="mwg-dialog m-auto w-[min(680px,92vw)] rounded-2xl border border-border bg-surface text-text p-0 shadow-2xl"
+        className="mwg-dialog m-auto w-[min(680px,92vw)] rounded-2xl border border-border bg-surface text-text p-0"
       >
         <div className="flex items-center justify-between px-5 py-4 border-b border-border">
           <h3 className="font-mono text-xs uppercase tracking-wider text-text-dim">
@@ -490,8 +485,8 @@ export default function ResultScreen({
                 key={idx}
                 className={`px-2 py-0.5 rounded-md border text-sm ${
                   isOk
-                    ? "border-border/60 bg-surface-2/40 text-text"
-                    : "border-danger/45 bg-danger/10 text-text"
+                    ? "border-border bg-surface-2 text-text"
+                    : "border-danger bg-surface-2 text-text"
                 }`}
               >
                 {isOk ? (

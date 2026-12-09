@@ -54,7 +54,7 @@ export default function KeymapGuide({ mode }: KeymapGuideProps) {
   if (mode === "english") return null;
 
   return (
-    <div className="rounded-xl border border-border bg-surface/80 p-4 text-xs flex flex-col gap-3">
+    <div className="border-t border-border pt-4 text-sm flex flex-col gap-3">
       {mode === "bijoy" ? (
         <>
           <div className="flex flex-wrap items-center justify-between gap-2 text-text-dim">
@@ -74,14 +74,14 @@ export default function KeymapGuide({ mode }: KeymapGuideProps) {
                 {row.map((k) => (
                   <div
                     key={k.key}
-                    className="flex items-center gap-1.5 px-2 py-1 rounded-md border border-border bg-surface-2/70"
+                    className="flex items-center gap-2 px-2.5 py-1.5 rounded-md border border-border bg-surface"
                   >
-                    <span className="font-mono text-[11px] text-text-faint">{k.key}</span>
-                    <span className="text-sm font-medium text-text" style={{ fontFamily: "var(--font-bangla)" }}>
+                    <span className="font-mono text-xs text-text-faint">{k.key}</span>
+                    <span className="text-base font-medium text-text" style={{ fontFamily: "var(--font-bangla)" }}>
                       {k.base}
                     </span>
                     {k.shift && (
-                      <span className="text-xs text-accent" style={{ fontFamily: "var(--font-bangla)" }}>
+                      <span className="text-sm text-accent" style={{ fontFamily: "var(--font-bangla)" }}>
                         {k.shift}
                       </span>
                     )}
@@ -96,7 +96,7 @@ export default function KeymapGuide({ mode }: KeymapGuideProps) {
           <span className="font-semibold text-text">Avro Phonetic Quick Guide</span>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             {AVRO_TIPS.map((t) => (
-              <div key={t.label} className="rounded-lg bg-surface-2/60 border border-border/70 p-2.5">
+              <div key={t.label} className="rounded-lg bg-surface border border-border p-2.5">
                 <div className="font-semibold text-accent mb-0.5">{t.label}</div>
                 <div className="text-text-dim leading-relaxed">{t.items}</div>
               </div>

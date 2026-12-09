@@ -29,15 +29,11 @@ spacing:
   md: 16px
   lg: 24px
 components:
-  tray-outer:
-    backgroundColor: "#0D0D0F"
-    rounded: "{rounded.lg}"
-    padding: 6px
-  tray-inner:
+  command-bar:
     backgroundColor: "#141417"
-    textColor: "{colors.primary}"
-    rounded: "{rounded.md}"
-    padding: 16px
+    borderColor: "#2A2A2F"
+    rounded: "{rounded.lg}"
+    padding: 10px
   button-primary:
     backgroundColor: "{colors.tertiary}"
     textColor: "#FFFAF7"
@@ -47,11 +43,11 @@ components:
 
 ## Overview
 
-BanglaType uses a consistent **Recessed Architectural Tray** system across every screen: an outer recessed bezel (`#0D0D0F` in dark mode, `#EFECE7` in light mode) cradling an inner surface (`#141417` / `#FFFFFF`) with a sharp `1px` gradient border.
+BanglaType uses a **Solid Minimalist** system across every screen: pure solid colors (`#0A0A0A` / `#141417` in dark mode, `#FAF9F7` / `#FFFFFF` in light mode) with zero gradients, zero blur glows, and a cardless typing stage directly on the canvas.
 
 ## Colors
 
-- **Neutral (`#0A0A0A` dark / `#FAF9F7` light):** Canvas background.
+- **Neutral (`#0A0A0A` dark / `#FAF9F7` light):** Solid canvas background.
 - **Primary (`#F2F2F2` dark / `#201C1A` light):** High-contrast typing and telemetry text.
 - **Tertiary (`#D97757` dark / `#C1633C` light):** Sole interactive accent for active pills, caret, primary actions, and key telemetry.
 
@@ -62,8 +58,8 @@ BanglaType uses a consistent **Recessed Architectural Tray** system across every
 
 ## Layout & Elevation
 
-- Single unified recessed tray for Section 1 (Command Bar), Section 2 (Focus Typing Stage), Section 3 (4-Column Swiss Result Bento), and Section 4 (`/history` Analytics Bento).
-- Sharp `1px` border gradients (`border-gradient-1px`) instead of heavy shadows or thick borders.
+- Single solid Command Bar (`rounded-2xl border border-border bg-surface`) above a cardless Focus Typing Stage placed directly on `bg-bg`.
+- Minimal `1px` dividers (`border-border`) instead of cards, heavy shadows, or gradient borders across Result, History, Leaderboard, and Race views.
 - Non-essential chrome dims gently while `status === "running"` for distraction-free typing.
 
 ## Do's and Don'ts

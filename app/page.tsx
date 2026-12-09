@@ -29,7 +29,6 @@ import type {
   InputPipelineSource,
   TestHistoryEntry,
   TestSettings,
-  TextSize,
 } from "@/lib/types";
 
 const PIPELINE_LABEL: Record<InputPipelineSource, string> = {
@@ -50,7 +49,7 @@ const DEFAULT_SETTINGS: TestSettings = {
   customText: "",
   soundEnabled: true,
   soundVolume: 0.75,
-  textSize: "lg",
+  textSize: "xl",
   ghostCaret: true,
   caretStyle: "line",
 };
@@ -170,27 +169,25 @@ export default function HomePage() {
         initial={{ opacity: 0, y: 6 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-        className={`tray-recessed transition-opacity duration-200 ${
+        className={`rounded-2xl border border-border bg-surface px-3.5 py-2.5 flex items-center justify-between gap-3 transition-opacity duration-200 ${
           locked ? "opacity-35 hover:opacity-80" : "opacity-100"
         }`}
       >
-        <div className="border-gradient-1px rounded-[11px] bg-surface px-3.5 py-2.5 flex items-start justify-between gap-3">
-          <div className="flex-1">
-            <ModeSwitcher
-              settings={settings}
-              onChange={(next) => setSettings((prev) => ({ ...prev, ...next }))}
-              locked={locked}
-            />
-          </div>
-          <SoundToggle
-            enabled={settings.soundEnabled}
-            volume={settings.soundVolume ?? 0.75}
-            onToggle={() =>
-              setSettings((prev) => ({ ...prev, soundEnabled: !prev.soundEnabled }))
-            }
-            onVolumeChange={(v) => setSettings((prev) => ({ ...prev, soundVolume: v }))}
+        <div className="flex-1">
+          <ModeSwitcher
+            settings={settings}
+            onChange={(next) => setSettings((prev) => ({ ...prev, ...next }))}
+            locked={locked}
           />
         </div>
+        <SoundToggle
+          enabled={settings.soundEnabled}
+          volume={settings.soundVolume ?? 0.75}
+          onToggle={() =>
+            setSettings((prev) => ({ ...prev, soundEnabled: !prev.soundEnabled }))
+          }
+          onVolumeChange={(v) => setSettings((prev) => ({ ...prev, soundVolume: v }))}
+        />
       </motion.div>
 
       {test.status !== "finished" ? (
@@ -198,7 +195,7 @@ export default function HomePage() {
           initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.24, delay: 0.06, ease: [0.16, 1, 0.3, 1] }}
-          className="flex flex-col gap-4 mt-2"
+          className="mt-6 sm:mt-8 flex flex-col gap-5"
         >
           <StatsPanel
             stats={test.liveStats}
@@ -231,7 +228,7 @@ export default function HomePage() {
             <div className="flex flex-wrap items-center gap-2">
               {settings.language === "bangla" ? (
                 <>
-                  <span className="px-3 py-1 rounded-full bg-surface-2/70 border border-border text-text-dim">
+                  <span className="px-3 py-1 rounded-full bg-surface border border-border text-text-dim">
                     {PIPELINE_LABEL[test.detectedPipeline]}
                   </span>
                   {settings.keyboardMode === "avro" && test.romanBuffer && (
@@ -265,7 +262,7 @@ export default function HomePage() {
                 type="button"
                 disabled={creatingRace || locked}
                 onClick={handleStartRace}
-                className="flex items-center gap-1.5 px-3 py-1 rounded-full border border-border bg-surface-2/60 text-text-dim hover:text-accent hover:border-accent/40 transition-colors cursor-pointer disabled:opacity-40"
+                className="flex items-center gap-1.5 px-3 py-1 rounded-full border border-border bg-surface text-text-dim hover:text-accent hover:border-accent transition-colors cursor-pointer disabled:opacity-40"
               >
                 <LuSwords size={12} />
                 {creatingRace ? "Creating…" : "1v1 Race"}
@@ -273,23 +270,6 @@ export default function HomePage() {
             </div>
 
             <div className="flex flex-wrap items-center gap-1.5">
-              <select
-                aria-label="Text Size"
-                disabled={locked}
-                value={settings.textSize ?? "lg"}
-                onChange={(e) =>
-                  setSettings((prev) => ({
-                    ...prev,
-                    textSize: e.target.value as TextSize,
-                  }))
-                }
-                className="px-3 py-1 rounded-full border border-border bg-surface-2/60 text-text-dim outline-none cursor-pointer disabled:opacity-40"
-              >
-                <option value="md">M</option>
-                <option value="lg">L</option>
-                <option value="xl">XL</option>
-              </select>
-
               <CaretControl
                 styleMode={settings.caretStyle ?? "line"}
                 onStyleChange={(caretStyle: CaretStyle) =>
@@ -309,8 +289,8 @@ export default function HomePage() {
                 title="Ghost Caret — races against your Personal Best WPM once you complete 1 test in this layout"
                 className={`flex items-center gap-1.5 px-3 py-1 rounded-full border transition-colors cursor-pointer disabled:opacity-40 ${
                   settings.ghostCaret !== false
-                    ? "border-accent/40 bg-accent/10 text-accent"
-                    : "border-border bg-surface-2/60 text-text-dim"
+                    ? "border-accent bg-surface-2 text-accent"
+                    : "border-border bg-surface text-text-dim"
                 }`}
               >
                 <LuGhost size={12} />
@@ -322,8 +302,8 @@ export default function HomePage() {
                 onClick={() => setShowLiveDeck((v) => !v)}
                 className={`flex items-center gap-1.5 px-3 py-1 rounded-full border transition-colors cursor-pointer ${
                   showLiveDeck
-                    ? "border-accent/40 bg-accent/10 text-accent"
-                    : "border-border bg-surface-2/60 text-text-dim hover:text-text"
+                    ? "border-accent bg-surface-2 text-accent"
+                    : "border-border bg-surface text-text-dim hover:text-text"
                 }`}
               >
                 <LuKeyboard size={13} />
@@ -334,7 +314,7 @@ export default function HomePage() {
                 <button
                   type="button"
                   onClick={() => setShowKeymap((v) => !v)}
-                  className="flex items-center gap-1.5 px-3 py-1 rounded-full border border-border bg-surface-2/60 text-text-dim hover:text-text transition-colors cursor-pointer"
+                  className="flex items-center gap-1.5 px-3 py-1 rounded-full border border-border bg-surface text-text-dim hover:text-text transition-colors cursor-pointer"
                 >
                   {showKeymap ? "Hide keymap" : "Keymap"}
                 </button>

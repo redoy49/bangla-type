@@ -157,7 +157,7 @@ export default function LearnPage() {
   return (
     <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 py-3 flex flex-col gap-2.5">
       {/* Slim Hardware Top Control Bar */}
-      <div className="rounded-2xl border border-border/80 bg-surface/90 px-3.5 py-2 flex flex-wrap items-center justify-between gap-2">
+      <div className="rounded-2xl border border-border bg-surface px-3.5 py-2 flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <Segmented
             groupId="learnMode"
@@ -179,10 +179,10 @@ export default function LearnPage() {
             type="button"
             onClick={handleToggleHints}
             aria-pressed={progress.hintsEnabled}
-            className={`h-9 inline-flex items-center gap-1.5 px-3 rounded-full text-xs font-medium border transition-colors cursor-pointer ${
+            className={`h-8 inline-flex items-center gap-1.5 px-3 rounded-full text-xs font-medium border transition-colors cursor-pointer ${
               progress.hintsEnabled
-                ? "border-accent/50 bg-accent/15 text-accent"
-                : "border-border bg-surface-2/70 text-text-dim hover:text-text"
+                ? "border-accent bg-surface-2 text-accent"
+                : "border-border bg-bg text-text-dim hover:text-text"
             }`}
           >
             {progress.hintsEnabled ? <LuEye size={14} /> : <LuEyeOff size={14} />}
@@ -199,7 +199,7 @@ export default function LearnPage() {
       </div>
 
       {/* Stage Ribbon + Live Score & Hearts HUD */}
-      <div className="rounded-xl border border-border/70 bg-tray px-3 py-2 flex flex-wrap items-center justify-between gap-2.5">
+      <div className="border-b border-border pb-2.5 flex flex-wrap items-center justify-between gap-2.5">
         <div className="flex flex-wrap items-center gap-1.5">
           {ARCADE_STAGES.map((st) => {
             const active = stageId === st.id;
@@ -212,15 +212,15 @@ export default function LearnPage() {
                 onClick={() => handleStageSelect(st.id)}
                 className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs transition-colors ${
                   active
-                    ? "border-accent bg-accent/15 text-text font-semibold"
-                    : "border-border/70 bg-surface/70 text-text-dim hover:text-text hover:border-border"
+                    ? "border-accent bg-accent text-accent-contrast font-semibold"
+                    : "border-border bg-surface text-text-dim hover:text-text"
                 } ${liveStats.status === "playing" && !active ? "opacity-45 cursor-not-allowed" : "cursor-pointer"}`}
               >
-                <span className="font-mono text-[10px] text-accent">{st.number}</span>
+                <span className={`font-mono text-[10px] ${active ? "text-accent-contrast" : "text-accent"}`}>{st.number}</span>
                 <span>{st.title}</span>
                 {stars > 0 && (
-                  <span className="inline-flex items-center gap-0.5 text-accent" aria-label={`${stars} stars`}>
-                    <LuStar size={10} className="fill-accent" />
+                  <span className={`inline-flex items-center gap-0.5 ${active ? "text-accent-contrast" : "text-accent"}`} aria-label={`${stars} stars`}>
+                    <LuStar size={10} className={active ? "fill-accent-contrast" : "fill-accent"} />
                     <span className="font-mono text-[10px]">{stars}</span>
                   </span>
                 )}
@@ -235,8 +235,8 @@ export default function LearnPage() {
               onClick={() => handleStageSelect("weak-keys")}
               className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-xs transition-colors ${
                 stageId === "weak-keys"
-                  ? "border-accent bg-accent/15 text-accent font-semibold"
-                  : "border-accent/35 bg-surface/70 text-accent hover:bg-accent/10"
+                  ? "border-accent bg-accent text-accent-contrast font-semibold"
+                  : "border-accent bg-surface text-accent hover:bg-surface-2"
               } ${liveStats.status === "playing" ? "opacity-45 cursor-not-allowed" : "cursor-pointer"}`}
             >
               <LuSparkles size={11} />
@@ -271,7 +271,7 @@ export default function LearnPage() {
           <span
             className={`font-mono text-xs font-bold px-2 py-0.5 rounded-md border tabular-nums ${
               liveStats.combo >= 3
-                ? "border-accent bg-accent/15 text-accent"
+                ? "border-accent bg-accent text-accent-contrast"
                 : "border-border bg-surface text-text-dim"
             }`}
           >

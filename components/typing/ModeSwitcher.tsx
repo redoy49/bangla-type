@@ -93,6 +93,7 @@ export default function ModeSwitcher({ settings, onChange, locked }: ModeSwitche
         options={TEST_MODES}
         value={settings.testMode}
         disabled={locked}
+        divided
         onChange={(m) => {
           if (m === "passage" && settings.duration < 60) {
             onChange({ testMode: m, duration: 180 });
@@ -154,8 +155,8 @@ export default function ModeSwitcher({ settings, onChange, locked }: ModeSwitche
         title="Strict Mode: disable Backspace"
         className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${
           settings.examMode
-            ? "border-accent bg-accent/15 text-accent"
-            : "border-border bg-surface-2/50 text-text-dim hover:text-text"
+            ? "border-accent bg-accent text-accent-contrast"
+            : "border-border bg-bg text-text-dim hover:text-text"
         } ${locked ? "opacity-40 cursor-not-allowed" : "cursor-pointer"}`}
       >
         <LuShieldAlert size={13} />
@@ -172,7 +173,7 @@ export default function ModeSwitcher({ settings, onChange, locked }: ModeSwitche
                 type="button"
                 disabled={locked}
                 onClick={() => onChange({ customText: p.text })}
-                className="px-2.5 py-1 rounded-md border border-border bg-surface-2/70 text-text-dim hover:text-text hover:border-accent/40 transition-colors cursor-pointer"
+                className="px-2.5 py-1 rounded-md border border-border bg-bg text-text-dim hover:text-text hover:border-accent transition-colors cursor-pointer"
               >
                 {p.title}
               </button>
@@ -183,7 +184,7 @@ export default function ModeSwitcher({ settings, onChange, locked }: ModeSwitche
             value={settings.customText}
             onChange={(e) => onChange({ customText: e.target.value })}
             placeholder="Paste or type custom text here…"
-            className="w-full rounded-lg bg-surface-2/70 border border-border p-2.5 text-text text-sm min-h-16 disabled:opacity-40"
+            className="w-full rounded-lg bg-bg border border-border p-2.5 text-text text-sm min-h-16 disabled:opacity-40"
           />
         </div>
       )}

@@ -17,12 +17,6 @@ const STATE_CLASS: Record<CharState, string> = {
   extra: "text-danger/80",
 };
 
-const SIZE_CLASS: Record<TextSize, string> = {
-  md: "text-xl",
-  lg: "text-2xl",
-  xl: "text-3xl",
-};
-
 interface WordProps {
   chars: string[];
   typed: string | null;
@@ -61,7 +55,7 @@ const Word = memo(function Word({
   const caretIndex = isCurrent ? typedGraphemes.length : -1;
 
   return (
-    <span className={`mr-[0.6ch] ${isCurrent ? "rounded-md bg-text/[0.045] px-1 -mx-1" : ""}`}>
+    <span className="mr-[0.6ch]">
       {caretIndex === 0 && <CaretMarker ref={markerRef} />}
       {ghostCharIndex === 0 && <CaretMarker ref={ghostRef} />}
       {compared.map((c, i) => (
@@ -264,99 +258,88 @@ export default function TypingArea({
   ]);
 
   return (
-    <div className="relative">
+    <div
+      onClick={() => inputRef.current?.focus({ preventScroll: true })}
+      className={`typing-stage relative select-none cursor-text py-2 text-[32px] ${
+        locale === "bn"
+          ? "font-bangla font-medium tracking-normal leading-[1.85]"
+          : "font-commissioner font-[440] tracking-normal leading-relaxed"
+      } ${disabled ? "opacity-60" : ""}`}
+    >
       <div
-        aria-hidden
-        className="pointer-events-none absolute -top-10 left-1/2 -translate-x-1/2 w-[26rem] h-36 rounded-full bg-accent/[0.12] blur-3xl"
-      />
-      <div className="tray-recessed relative">
+        className="relative overflow-hidden"
+        style={{ height: lineHeight > 0 ? lineHeight * VISIBLE_LINES : "5.4em" }}
+      >
         <div
-          onClick={() => inputRef.current?.focus({ preventScroll: true })}
-          className={`typing-stage border-gradient-1px relative select-none cursor-text rounded-[11px] bg-surface/90 p-6 font-medium focus-within:bg-surface transition-colors ${
-            SIZE_CLASS[textSize]
-          } ${
-            locale === "bn" ? "tracking-normal leading-[1.85]" : "tracking-wide leading-relaxed"
-          } ${disabled ? "opacity-60" : ""}`}
+          ref={trackRef}
+          className="relative flex flex-wrap content-start"
           style={{
-            fontFamily: locale === "bn" ? "var(--font-bangla)" : "var(--font-mono)",
+            transform: `translateY(${-scrollY}px)`,
+            transition: "transform 150ms cubic-bezier(0.65, 0, 0.35, 1)",
           }}
         >
-          <div
-            className="relative overflow-hidden"
-            style={{ height: lineHeight > 0 ? lineHeight * VISIBLE_LINES : "5.4em" }}
-          >
-            <div
-              ref={trackRef}
-              className="relative flex flex-wrap content-start"
-              style={{
-                transform: `translateY(${-scrollY}px)`,
-                transition: "transform 150ms cubic-bezier(0.65, 0, 0.35, 1)",
-              }}
+          <input
+            ref={inputRef}
+            type="text"
+            aria-label="Typing test input"
+            disabled={disabled}
+            autoComplete="off"
+            autoCorrect="off"
+            autoCapitalize="off"
+            spellCheck={false}
+            onKeyDown={onKeyDown}
+            onKeyUp={onKeyUp}
+            onInput={onInput}
+            onCompositionStart={onCompositionStart}
+            onCompositionEnd={onCompositionEnd}
+            onPaste={(e) => e.preventDefault()}
+            onCopy={(e) => e.preventDefault()}
+            onCut={(e) => e.preventDefault()}
+            className="pointer-events-none absolute top-0 left-0 w-4 opacity-0 outline-none border-0 bg-transparent p-0 m-0"
+          />
+
+          {/* Ghost PB Pacer Caret (shares smooth Spring kinematics + line-wrap snap) */}
+          <SmoothCaretOverlay
+            ref={ghostCaretRef}
+            styleMode={caretStyle}
+            variant="ghost"
+          />
+
+          {/* Active Typing Caret */}
+          <SmoothCaretOverlay
+            ref={primaryCaretRef}
+            styleMode={caretStyle}
+            variant="primary"
+          />
+
+          {pendingHint && !disabled && (
+            <span
+              ref={hintRef}
+              aria-hidden
+              className="pointer-events-none absolute top-0 left-0 text-accent text-sm font-semibold px-1 rounded bg-surface-2 border border-accent"
             >
-              <input
-                ref={inputRef}
-                type="text"
-                aria-label="Typing test input"
-                disabled={disabled}
-                autoComplete="off"
-                autoCorrect="off"
-                autoCapitalize="off"
-                spellCheck={false}
-                onKeyDown={onKeyDown}
-                onKeyUp={onKeyUp}
-                onInput={onInput}
-                onCompositionStart={onCompositionStart}
-                onCompositionEnd={onCompositionEnd}
-                onPaste={(e) => e.preventDefault()}
-                onCopy={(e) => e.preventDefault()}
-                onCut={(e) => e.preventDefault()}
-                className="pointer-events-none absolute top-0 left-0 w-4 opacity-0 outline-none border-0 bg-transparent p-0 m-0"
-              />
+              ◌{pendingHint}
+            </span>
+          )}
 
-              {/* Ghost PB Pacer Caret (shares smooth Spring kinematics + line-wrap snap) */}
-              <SmoothCaretOverlay
-                ref={ghostCaretRef}
-                styleMode={caretStyle}
-                variant="ghost"
-              />
-
-              {/* Active Typing Caret */}
-              <SmoothCaretOverlay
-                ref={primaryCaretRef}
-                styleMode={caretStyle}
-                variant="primary"
-              />
-
-              {pendingHint && !disabled && (
-                <span
-                  ref={hintRef}
-                  aria-hidden
-                  className="pointer-events-none absolute top-0 left-0 text-accent/90 text-sm font-semibold px-1 rounded bg-accent/15 border border-accent/30"
-                >
-                  ◌{pendingHint}
-                </span>
-              )}
-
-              {wordGraphemes.map((chars, i) => (
-                <Word
-                  key={i}
-                  chars={chars}
-                  typed={
-                    i < currentWordIndex
-                      ? typedWords[i]
-                      : i === currentWordIndex
-                        ? currentTyped
-                        : null
-                  }
-                  isCurrent={i === currentWordIndex}
-                  locale={locale}
-                  markerRef={i === currentWordIndex ? markerRef : null}
-                  ghostCharIndex={ghostPos.wordIdx === i ? ghostPos.charIdx : -1}
-                  ghostRef={ghostPos.wordIdx === i ? ghostRef : null}
-                />
-              ))}
-            </div>
-          </div>
+          {wordGraphemes.map((chars, i) => (
+            <Word
+              key={i}
+              chars={chars}
+              typed={
+                i < currentWordIndex
+                  ? typedWords[i]
+                  : i === currentWordIndex
+                    ? currentTyped
+                    : null
+              }
+              isCurrent={i === currentWordIndex}
+              locale={locale}
+              markerRef={i === currentWordIndex ? markerRef : null}
+              ghostCharIndex={ghostPos.wordIdx === i ? ghostPos.charIdx : -1}
+              ghostRef={ghostPos.wordIdx === i ? ghostRef : null}
+            />
+          ))}
         </div>
       </div>
     </div>

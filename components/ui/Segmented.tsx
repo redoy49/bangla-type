@@ -13,6 +13,7 @@ interface SegmentedProps<T extends string> {
   value: T;
   onChange: (value: T) => void;
   disabled?: boolean;
+  divided?: boolean;
 }
 
 /**
@@ -29,36 +30,42 @@ export default function Segmented<T extends string>({
   value,
   onChange,
   disabled,
+  divided = false,
 }: SegmentedProps<T>) {
   const reduceMotion = useReducedMotion();
 
   return (
-    <div className="relative isolate flex gap-1 rounded-full bg-surface-2/50 p-1">
-      {options.map((opt) => {
+    <div className="relative isolate flex items-center gap-0.5 rounded-full bg-bg border border-border p-0.5">
+      {options.map((opt, idx) => {
         const active = opt.value === value;
+        const prevActive = idx > 0 && options[idx - 1].value === value;
+        const showDivider = divided && idx > 0 && !active && !prevActive;
+
         return (
-          <button
-            key={opt.value}
-            type="button"
-            disabled={disabled}
-            onClick={() => onChange(opt.value)}
-            className={`relative px-3.5 py-1.5 rounded-full text-sm font-medium transition-colors duration-200 ${
-              active ? "text-accent-contrast" : "text-text-dim hover:text-text"
-            } ${disabled ? "opacity-40 cursor-not-allowed" : "cursor-pointer"}`}
-          >
-            {active && (
-              <motion.span
-                layoutId={`segmented-${groupId}`}
-                className="absolute inset-0 z-0 rounded-full bg-accent shadow-sm shadow-accent/25"
-                transition={
-                  reduceMotion
-                    ? { duration: 0 }
-                    : { duration: 0.16, ease: [0.16, 1, 0.3, 1] }
-                }
-              />
-            )}
-            <span className="relative z-10">{opt.label}</span>
-          </button>
+          <div key={opt.value} className="flex items-center">
+            {showDivider && <span aria-hidden className="h-3.5 w-px bg-border mx-0.5" />}
+            <button
+              type="button"
+              disabled={disabled}
+              onClick={() => onChange(opt.value)}
+              className={`relative px-3.5 py-1 rounded-full text-sm font-medium transition-colors duration-200 ${
+                active ? "text-accent-contrast" : "text-text-dim hover:text-text"
+              } ${disabled ? "opacity-40 cursor-not-allowed" : "cursor-pointer"}`}
+            >
+              {active && (
+                <motion.span
+                  layoutId={`segmented-${groupId}`}
+                  className="absolute inset-0 z-0 rounded-full bg-accent"
+                  transition={
+                    reduceMotion
+                      ? { duration: 0 }
+                      : { duration: 0.16, ease: [0.16, 1, 0.3, 1] }
+                  }
+                />
+              )}
+              <span className="relative z-10">{opt.label}</span>
+            </button>
+          </div>
         );
       })}
     </div>

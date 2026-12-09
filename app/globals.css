@@ -2,8 +2,6 @@
 
 :root {
   --bg: #0a0a0a;
-  --tray: #0d0d0f;
-  --tray-border: #222226;
   --surface: #141417;
   --surface-2: #1f1f24;
   --border: #2a2a2f;
@@ -14,15 +12,10 @@
   --accent-hover: #e28b6d;
   --accent-contrast: #fffaf7;
   --danger: #f87171;
-  --grad-edge-start: rgba(255, 255, 255, 0.16);
-  --grad-edge-mid: rgba(255, 255, 255, 0.04);
-  --grad-edge-accent: rgba(217, 119, 87, 0.42);
 }
 
 :root.light {
   --bg: #faf9f7;
-  --tray: #f1ede8;
-  --tray-border: #e2ddd6;
   --surface: #ffffff;
   --surface-2: #f5f2ee;
   --border: #e5e0da;
@@ -33,15 +26,10 @@
   --accent-hover: #ad5733;
   --accent-contrast: #fffaf7;
   --danger: #dc2626;
-  --grad-edge-start: rgba(32, 28, 26, 0.14);
-  --grad-edge-mid: rgba(32, 28, 26, 0.04);
-  --grad-edge-accent: rgba(193, 99, 60, 0.35);
 }
 
 @theme inline {
   --color-bg: var(--bg);
-  --color-tray: var(--tray);
-  --color-tray-border: var(--tray-border);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
   --color-border: var(--border);
@@ -53,6 +41,7 @@
   --color-accent-contrast: var(--accent-contrast);
   --color-danger: var(--danger);
   --font-mono: var(--font-geist-mono);
+  --font-commissioner: var(--font-commissioner), sans-serif;
   --font-bangla: var(--font-bangla-solaimani), var(--font-bangla-serif), sans-serif;
 }
 
@@ -70,68 +59,6 @@ body {
   .typing-stage {
     line-height: 1.85;
   }
-}
-
-/* Tactile recessed hardware tray + sharp 1px gradient inner frame */
-.tray-recessed {
-  padding: 6px;
-  border-radius: 16px;
-  background: var(--tray);
-  border: 1px solid var(--tray-border);
-}
-
-.border-gradient-1px {
-  position: relative;
-  border: 1px solid transparent;
-  background-clip: padding-box;
-}
-
-.border-gradient-1px::before {
-  content: "";
-  position: absolute;
-  inset: -1px;
-  border-radius: inherit;
-  padding: 1px;
-  background: linear-gradient(
-    135deg,
-    var(--grad-edge-start),
-    var(--grad-edge-mid) 55%,
-    var(--grad-edge-accent)
-  );
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  pointer-events: none;
-}
-
-/* Pointer-tracked Gradient Border Flashlight (enabled on hover) */
-.flashlight-tray {
-  --mx: -200px;
-  --my: -200px;
-  position: relative;
-}
-
-.flashlight-tray::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1px;
-  background: radial-gradient(
-    220px circle at var(--mx) var(--my),
-    rgba(217, 119, 87, 0.55),
-    transparent 70%
-  );
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 200ms ease-out;
-}
-
-.flashlight-tray:hover::after {
-  opacity: 1;
 }
 
 /* CSS Containment for complex interactive widgets to protect typing INP */
@@ -171,7 +98,6 @@ body {
 
 .mwg-dialog::backdrop {
   background: rgba(0, 0, 0, 0.65);
-  backdrop-filter: blur(4px);
 }
 
 /* Responsive Data Table (@container stacked mobile cards + sticky headers) */

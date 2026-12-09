@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { LuFlame, LuMedal, LuShieldCheck, LuTrophy } from "react-icons/lu";
-import PointerFlashlight from "@/components/ui/PointerFlashlight";
 import Segmented from "@/components/ui/Segmented";
 import type { LeaderboardEntry } from "@/lib/leaderboard/store";
 
@@ -84,138 +83,132 @@ export default function LeaderboardPage() {
         </Link>
       </div>
 
-      {/* Filter Command Tray */}
-      <div className="tray-recessed">
-        <div className="border-gradient-1px rounded-[11px] bg-surface px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-3">
-          <Segmented groupId="lb-tab" options={BOARD_TABS} value={tab} onChange={setTab} />
-          {tab !== "daily" ? (
-            <Segmented
-              groupId="lb-dur"
-              options={DURATIONS}
-              value={duration}
-              onChange={setDuration}
-            />
-          ) : (
-            <span className="inline-flex items-center gap-1.5 font-mono text-xs text-accent px-2.5 py-1 rounded-full bg-accent/10 border border-accent/25">
-              <LuFlame size={13} />
-              Today&apos;s Seeded Challenge
-            </span>
-          )}
-        </div>
+      {/* Filter Command Bar */}
+      <div className="rounded-2xl border border-border bg-surface px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-3">
+        <Segmented groupId="lb-tab" options={BOARD_TABS} value={tab} onChange={setTab} />
+        {tab !== "daily" ? (
+          <Segmented
+            groupId="lb-dur"
+            options={DURATIONS}
+            value={duration}
+            onChange={setDuration}
+          />
+        ) : (
+          <span className="inline-flex items-center gap-1.5 font-mono text-xs text-accent px-2.5 py-1 rounded-full bg-bg border border-accent">
+            <LuFlame size={13} />
+            Today&apos;s Seeded Challenge
+          </span>
+        )}
       </div>
 
-      {/* Top 3 Podium Bento */}
+      {/* Top 3 Podium Strip */}
       {topThree.length > 0 && (
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 border-y border-border sm:divide-x divide-y sm:divide-y-0 divide-border">
           {topThree.map((entry, idx) => (
-            <PointerFlashlight key={entry.id}>
-              <div className="border-gradient-1px rounded-[11px] bg-surface p-5 flex flex-col gap-2">
-                <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-accent">
-                    <LuMedal size={14} />
-                    #{idx + 1}
-                  </span>
-                  <span className="inline-flex items-center gap-1 text-[11px] text-text-faint font-mono">
-                    <LuShieldCheck size={12} className="text-accent" />
-                    {entry.keyboardMode}
-                  </span>
-                </div>
-                <div className="text-base font-semibold text-text truncate">{entry.nickname}</div>
-                <div className="flex items-baseline justify-between pt-2 border-t border-border/70">
-                  <span className="font-mono text-3xl font-bold text-accent tabular-nums">
-                    {entry.wpm} <span className="text-xs font-normal text-text-dim">wpm</span>
-                  </span>
-                  <span className="font-mono text-xs text-text-dim tabular-nums">
-                    {entry.accuracy}% · {entry.skillScore} pts
-                  </span>
-                </div>
+            <div key={entry.id} className="py-4 px-5 flex flex-col gap-2">
+              <div className="flex items-center justify-between">
+                <span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-accent">
+                  <LuMedal size={14} />
+                  #{idx + 1}
+                </span>
+                <span className="inline-flex items-center gap-1 text-[11px] text-text-faint font-mono">
+                  <LuShieldCheck size={12} className="text-accent" />
+                  {entry.keyboardMode}
+                </span>
               </div>
-            </PointerFlashlight>
+              <div className="text-base font-semibold text-text truncate">{entry.nickname}</div>
+              <div className="flex items-baseline justify-between pt-2 border-t border-border">
+                <span className="font-mono text-3xl font-bold text-accent tabular-nums">
+                  {entry.wpm} <span className="text-xs font-normal text-text-dim">wpm</span>
+                </span>
+                <span className="font-mono text-xs text-text-dim tabular-nums">
+                  {entry.accuracy}% · {entry.skillScore} pts
+                </span>
+              </div>
+            </div>
           ))}
         </div>
       )}
 
       {/* Responsive Leaderboard Table */}
-      <PointerFlashlight>
-        <div className="border-gradient-1px rounded-[11px] bg-surface overflow-hidden">
-          <div
-            tabIndex={0}
-            role="region"
-            aria-labelledby="leaderboard-caption"
-            className="responsive-table-wrap"
-          >
-            <table>
-              <caption id="leaderboard-caption" className="sr-only">
-                BanglaType verified typing speed leaderboard
-              </caption>
-              <thead>
-                <tr className="text-left font-mono text-[11px] uppercase tracking-wider text-text-faint border-b border-border">
-                  <th className="px-5 py-3 font-medium">Rank</th>
-                  <th className="px-5 py-3 font-medium">Typist</th>
-                  <th className="px-5 py-3 font-medium">Layout</th>
-                  <th className="px-5 py-3 font-medium">WPM</th>
-                  <th className="px-5 py-3 font-medium">Accuracy</th>
-                  <th className="px-5 py-3 font-medium">Skill</th>
+      <div className="rounded-xl border border-border bg-surface overflow-hidden">
+        <div
+          tabIndex={0}
+          role="region"
+          aria-labelledby="leaderboard-caption"
+          className="responsive-table-wrap"
+        >
+          <table>
+            <caption id="leaderboard-caption" className="sr-only">
+              BanglaType verified typing speed leaderboard
+            </caption>
+            <thead>
+              <tr className="text-left font-mono text-[11px] uppercase tracking-wider text-text-faint border-b border-border">
+                <th className="px-5 py-3 font-medium">Rank</th>
+                <th className="px-5 py-3 font-medium">Typist</th>
+                <th className="px-5 py-3 font-medium">Layout</th>
+                <th className="px-5 py-3 font-medium">WPM</th>
+                <th className="px-5 py-3 font-medium">Accuracy</th>
+                <th className="px-5 py-3 font-medium">Skill</th>
+              </tr>
+            </thead>
+            <tbody>
+              {loading ? (
+                <tr>
+                  <td colSpan={6} className="px-5 py-8 text-center text-sm text-text-dim">
+                    Loading verified rankings…
+                  </td>
                 </tr>
-              </thead>
-              <tbody>
-                {loading ? (
-                  <tr>
-                    <td colSpan={6} className="px-5 py-8 text-center text-sm text-text-dim">
-                      Loading verified rankings…
+              ) : entries.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="px-5 py-8 text-center text-sm text-text-dim">
+                    No entries yet for this filter — be the first to submit!
+                  </td>
+                </tr>
+              ) : (
+                entries.map((e, i) => (
+                  <tr key={e.id} className="border-b border-border last:border-0 text-sm">
+                    <th
+                      scope="row"
+                      data-label="Rank"
+                      className="px-5 py-3 text-left font-mono text-text-dim tabular-nums"
+                    >
+                      #{i + 1}
+                    </th>
+                    <td data-label="Typist" className="px-5 py-3 font-medium text-text">
+                      <span className="inline-flex items-center gap-1.5">
+                        {e.nickname}
+                        {e.verified && (
+                          <LuShieldCheck
+                            size={13}
+                            className="text-accent shrink-0"
+                            title="Server-verified keystroke telemetry"
+                          />
+                        )}
+                      </span>
+                    </td>
+                    <td data-label="Layout" className="px-5 py-3 text-text-dim capitalize">
+                      {e.keyboardMode} ({e.duration}s)
+                    </td>
+                    <td
+                      data-label="WPM"
+                      className="px-5 py-3 font-mono font-semibold text-accent tabular-nums"
+                    >
+                      {e.wpm}
+                    </td>
+                    <td data-label="Accuracy" className="px-5 py-3 font-mono tabular-nums">
+                      {e.accuracy}%
+                    </td>
+                    <td data-label="Skill" className="px-5 py-3 text-text-dim font-mono tabular-nums">
+                      {e.skillScore} ({e.skillLevel})
                     </td>
                   </tr>
-                ) : entries.length === 0 ? (
-                  <tr>
-                    <td colSpan={6} className="px-5 py-8 text-center text-sm text-text-dim">
-                      No entries yet for this filter — be the first to submit!
-                    </td>
-                  </tr>
-                ) : (
-                  entries.map((e, i) => (
-                    <tr key={e.id} className="border-b border-border/60 last:border-0 text-sm">
-                      <th
-                        scope="row"
-                        data-label="Rank"
-                        className="px-5 py-3 text-left font-mono text-text-dim tabular-nums"
-                      >
-                        #{i + 1}
-                      </th>
-                      <td data-label="Typist" className="px-5 py-3 font-medium text-text">
-                        <span className="inline-flex items-center gap-1.5">
-                          {e.nickname}
-                          {e.verified && (
-                            <LuShieldCheck
-                              size={13}
-                              className="text-accent shrink-0"
-                              title="Server-verified keystroke telemetry"
-                            />
-                          )}
-                        </span>
-                      </td>
-                      <td data-label="Layout" className="px-5 py-3 text-text-dim capitalize">
-                        {e.keyboardMode} ({e.duration}s)
-                      </td>
-                      <td
-                        data-label="WPM"
-                        className="px-5 py-3 font-mono font-semibold text-accent tabular-nums"
-                      >
-                        {e.wpm}
-                      </td>
-                      <td data-label="Accuracy" className="px-5 py-3 font-mono tabular-nums">
-                        {e.accuracy}%
-                      </td>
-                      <td data-label="Skill" className="px-5 py-3 text-text-dim font-mono tabular-nums">
-                        {e.skillScore} ({e.skillLevel})
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
+                ))
+              )}
+            </tbody>
+          </table>
         </div>
-      </PointerFlashlight>
+      </div>
     </div>
   );
 }

@@ -163,8 +163,8 @@ export const SmoothCaretOverlay = forwardRef<SmoothCaretHandle, SmoothCaretOverl
 
     const toneClass =
       variant === "primary"
-        ? `bg-accent shadow-[0_0_8px_rgba(217,119,87,0.45)] ${isIdle ? "caret-idle-blink" : ""}`
-        : "bg-text-dim/45";
+        ? `bg-accent ${isIdle ? "caret-idle-blink" : ""}`
+        : "bg-text-faint";
 
     return (
       <span

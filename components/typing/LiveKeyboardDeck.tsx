@@ -149,45 +149,44 @@ const LiveKeyboardDeck = memo(function LiveKeyboardDeck({
   const hint = hintState.next;
 
   return (
-    <div className="isolated-widget tray-recessed">
-      <div className="border-gradient-1px rounded-[11px] bg-surface/90 p-3 flex flex-col gap-1.5 select-none">
-        {/* Active Cluster Keystroke Step Strip */}
-        <div className="flex flex-wrap items-center justify-between gap-2 px-1 pb-1 border-b border-border/60 text-xs">
-          <div className="flex items-center gap-2 min-w-0">
-            <span className="font-mono text-[10px] uppercase tracking-wider text-text-faint">
-              Next Key
+    <div className="isolated-widget rounded-xl border border-border bg-surface p-3 flex flex-col gap-1.5 select-none">
+      {/* Active Cluster Keystroke Step Strip */}
+      <div className="flex flex-wrap items-center justify-between gap-2 px-1 pb-1.5 border-b border-border text-sm">
+        <div className="flex items-center gap-2 min-w-0">
+          <span className="font-mono text-xs uppercase tracking-wider text-text-faint">
+            Next Key
+          </span>
+          {hintState.clusterLabel && (
+            <span
+              className="px-2.5 py-0.5 rounded-full bg-surface-2 border border-border text-base text-text leading-tight"
+              style={{
+                fontFamily: keyboardMode === "english" ? "var(--font-mono)" : "var(--font-bangla)",
+              }}
+            >
+              {hintState.clusterLabel}
             </span>
-            {hintState.clusterLabel && (
-              <span
-                className="px-2 py-0.5 rounded-full bg-surface-2 border border-border text-sm text-text leading-tight"
-                style={{
-                  fontFamily: keyboardMode === "english" ? "var(--font-mono)" : "var(--font-bangla)",
-                }}
-              >
-                {hintState.clusterLabel}
-              </span>
-            )}
-          </div>
+          )}
+        </div>
 
-          <div className="flex flex-wrap items-center gap-1.5">
-            {hintState.isTypo ? (
-              <span className="px-2.5 py-0.5 rounded-full border border-danger/50 bg-danger/10 text-danger font-mono text-[11px]">
-                ⌫ Backspace to fix
-              </span>
-            ) : (
-              hintState.clusterSteps.map((s, idx) => {
-                const isDone = idx < hintState.activeStepIndex;
-                const isActive = idx === hintState.activeStepIndex;
-                return (
-                  <span key={`${s.code}-${idx}`} className="inline-flex items-center gap-1">
-                    {idx > 0 && <span className="text-text-faint text-[10px]">→</span>}
-                    <span
-                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border font-mono text-[11px] transition-colors ${
+        <div className="flex flex-wrap items-center gap-1.5">
+          {hintState.isTypo ? (
+            <span className="px-2.5 py-0.5 rounded-full border border-danger bg-surface-2 text-danger font-mono text-xs">
+              ⌫ Backspace to fix
+            </span>
+          ) : (
+            hintState.clusterSteps.map((s, idx) => {
+              const isDone = idx < hintState.activeStepIndex;
+              const isActive = idx === hintState.activeStepIndex;
+              return (
+                <span key={`${s.code}-${idx}`} className="inline-flex items-center gap-1">
+                  {idx > 0 && <span className="text-text-faint text-xs">→</span>}
+                  <span
+                    className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border font-mono text-xs transition-colors ${
                         isActive
-                          ? "border-accent/60 bg-accent/15 text-accent font-semibold"
+                          ? "border-accent bg-surface-2 text-accent font-semibold"
                           : isDone
-                            ? "border-border/50 bg-surface-2/40 text-text-faint opacity-50"
-                            : "border-border bg-surface-2/70 text-text-dim"
+                            ? "border-border bg-bg text-text-faint opacity-50"
+                            : "border-border bg-surface-2 text-text-dim"
                       }`}
                     >
                       <span>{s.keyLabel}</span>
@@ -224,25 +223,25 @@ const LiveKeyboardDeck = memo(function LiveKeyboardDeck({
               return (
                 <div
                   key={k.code}
-                  className={`relative flex flex-col justify-between rounded-lg border px-1.5 sm:px-2 py-1 transition-transform duration-75 motion-reduce:transition-none ${
-                    isWide ? "min-w-12 sm:min-w-16" : "min-w-6 sm:min-w-9"
-                  } h-10 sm:h-11 ${
+                  className={`relative flex flex-col justify-between rounded-lg border px-2 sm:px-2.5 py-1.5 transition-transform duration-75 motion-reduce:transition-none ${
+                    isWide ? "min-w-14 sm:min-w-18" : "min-w-7 sm:min-w-10"
+                  } h-11 sm:h-12 ${
                     isPressed
-                      ? "translate-y-[2px] border-accent bg-accent/20 text-text shadow-none"
+                      ? "translate-y-[2px] border-accent bg-accent text-accent-contrast"
                       : isHint && hintState.isTypo
-                        ? "border-danger/70 bg-danger/15 text-danger shadow-[0_2px_0_0_rgba(248,113,113,0.3)]"
+                        ? "border-danger bg-surface-2 text-danger"
                         : isHint
-                          ? "border-accent/60 bg-accent/10 text-text shadow-[0_2px_0_0_rgba(217,119,87,0.35)]"
-                          : "border-border bg-surface-2/80 text-text-dim shadow-[0_2px_0_0_rgba(0,0,0,0.45)]"
+                          ? "border-accent bg-surface-2 text-text"
+                          : "border-border bg-bg text-text-dim"
                   }`}
                 >
                   <div className="flex items-center justify-between gap-0.5">
-                    <span className="font-mono text-[9px] sm:text-[10px] text-text-faint leading-none">
+                    <span className={`font-mono text-[10px] sm:text-xs leading-none ${isPressed ? "text-accent-contrast" : "text-text-faint"}`}>
                       {k.label}
                     </span>
                     {keyboardMode === "bijoy" && k.bijoyShift && (
                       <span
-                        className="text-[10px] sm:text-[11px] text-accent leading-none"
+                        className={`text-xs sm:text-sm leading-none ${isPressed ? "text-accent-contrast" : "text-accent"}`}
                         style={{ fontFamily: "var(--font-bangla)" }}
                       >
                         {k.bijoyShift}
@@ -251,7 +250,7 @@ const LiveKeyboardDeck = memo(function LiveKeyboardDeck({
                   </div>
                   {keyboardMode === "bijoy" && k.bijoyBase && (
                     <span
-                      className="text-xs sm:text-sm font-medium text-text leading-none self-center"
+                      className={`text-sm sm:text-base font-medium leading-none self-center ${isPressed ? "text-accent-contrast" : "text-text"}`}
                       style={{ fontFamily: "var(--font-bangla)" }}
                     >
                       {k.bijoyBase}
@@ -266,18 +265,17 @@ const LiveKeyboardDeck = memo(function LiveKeyboardDeck({
         {/* Spacebar */}
         <div className="flex justify-center pt-0.5">
           <div
-            className={`w-56 sm:w-72 h-8 rounded-lg border flex items-center justify-center font-mono text-[10px] uppercase tracking-widest transition-transform duration-75 motion-reduce:transition-none ${
+            className={`w-60 sm:w-80 h-9 rounded-lg border flex items-center justify-center font-mono text-xs uppercase tracking-widest transition-transform duration-75 motion-reduce:transition-none ${
               activeKeyCode === "Space"
-                ? "translate-y-[2px] border-accent bg-accent/20 text-text"
+                ? "translate-y-[2px] border-accent bg-accent text-accent-contrast"
                 : hint?.code === "Space"
-                  ? "border-accent/60 bg-accent/10 text-accent shadow-[0_2px_0_0_rgba(217,119,87,0.35)]"
-                  : "border-border bg-surface-2/80 text-text-faint shadow-[0_2px_0_0_rgba(0,0,0,0.45)]"
+                  ? "border-accent bg-surface-2 text-accent"
+                  : "border-border bg-bg text-text-faint"
             }`}
           >
             Space
           </div>
         </div>
-      </div>
     </div>
   );
 });
