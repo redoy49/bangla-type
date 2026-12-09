@@ -38,7 +38,7 @@ const Word = memo(function Word({
 }: WordProps) {
   if (typed === null) {
     return (
-      <span className="mr-[0.6ch]">
+      <span className="inline-block mr-[0.25ch]">
         {ghostCharIndex === 0 && <CaretMarker ref={ghostRef} />}
         {chars.map((c, i) => (
           <span key={i} data-char="">
@@ -55,7 +55,7 @@ const Word = memo(function Word({
   const caretIndex = isCurrent ? typedGraphemes.length : -1;
 
   return (
-    <span className="mr-[0.6ch]">
+    <span className="inline-block mr-[0.25ch]">
       {caretIndex === 0 && <CaretMarker ref={markerRef} />}
       {ghostCharIndex === 0 && <CaretMarker ref={ghostRef} />}
       {compared.map((c, i) => (
@@ -322,7 +322,7 @@ export default function TypingArea({
       >
         <div
           ref={trackRef}
-          className="relative flex flex-wrap content-start"
+          className="relative text-justify"
           style={{
             transform: `translateY(${-scrollY}px)`,
             transition: "transform 150ms cubic-bezier(0.65, 0, 0.35, 1)",
@@ -373,22 +373,23 @@ export default function TypingArea({
           )}
 
           {wordGraphemes.map((chars, i) => (
-            <Word
-              key={i}
-              chars={chars}
-              typed={
-                i < currentWordIndex
-                  ? typedWords[i]
-                  : i === currentWordIndex
-                    ? currentTyped
-                    : null
-              }
-              isCurrent={i === currentWordIndex}
-              locale={locale}
-              markerRef={i === currentWordIndex ? markerRef : null}
-              ghostCharIndex={ghostPos.wordIdx === i ? ghostPos.charIdx : -1}
-              ghostRef={ghostPos.wordIdx === i ? ghostRef : null}
-            />
+            <span key={i}>
+              <Word
+                chars={chars}
+                typed={
+                  i < currentWordIndex
+                    ? typedWords[i]
+                    : i === currentWordIndex
+                      ? currentTyped
+                      : null
+                }
+                isCurrent={i === currentWordIndex}
+                locale={locale}
+                markerRef={i === currentWordIndex ? markerRef : null}
+                ghostCharIndex={ghostPos.wordIdx === i ? ghostPos.charIdx : -1}
+                ghostRef={ghostPos.wordIdx === i ? ghostRef : null}
+              />{" "}
+            </span>
           ))}
         </div>
       </div>
