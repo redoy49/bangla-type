@@ -43,7 +43,7 @@ components:
 
 ## Overview
 
-BanglaType uses a **Solid Minimalist** system across every screen: pure solid colors (`#0A0A0A` / `#141417` in dark mode, `#FAF9F7` / `#FFFFFF` in light mode) with zero gradients, zero blur glows, and a cardless typing stage directly on the canvas.
+BanglaType uses a **Solid Glass** system across every screen: frosted, solid-tinted glass surfaces (`glass-surface`, `glass-strong`, `glass-pill`) with `1px` specular highlights and a clean, cardless typing stage directly on the canvas.
 
 ## Colors
 

@@ -35,7 +35,7 @@ export default function CaretControl({ styleMode, onStyleChange }: CaretControlP
         type="button"
         {...({ commandfor: popoverId, command: "toggle-popover" } as Record<string, string>)}
         title="Choose caret shape (Line / Underline)"
-        className="flex items-center gap-1.5 px-3 py-1 rounded-full border border-border bg-surface text-text-dim hover:text-accent hover:border-accent transition-colors cursor-pointer"
+        className="flex items-center gap-1.5 px-3 py-1 rounded-full glass-pill text-text-dim hover:text-accent hover:border-accent transition-colors cursor-pointer"
       >
         <LuTextCursorInput size={13} className="text-accent" />
         <span>Caret: {currentStyle.label}</span>
@@ -44,7 +44,7 @@ export default function CaretControl({ styleMode, onStyleChange }: CaretControlP
       <div
         id={popoverId}
         {...({ popover: "auto" } as Record<string, string>)}
-        className="mwg-anchored-popover isolated-widget z-50 w-56 rounded-xl border border-border bg-surface p-3.5 text-xs text-text"
+        className="mwg-anchored-popover isolated-widget z-50 w-56 rounded-xl glass-strong p-3.5 text-xs text-text"
       >
         <div className="flex flex-col gap-2">
           <span className="font-mono uppercase tracking-wider text-text-faint text-[11px]">

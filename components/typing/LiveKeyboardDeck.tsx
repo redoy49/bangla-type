@@ -150,7 +150,7 @@ const LiveKeyboardDeck = memo(function LiveKeyboardDeck({
   const hint = hintState.next;
 
   return (
-    <div className="isolated-widget rounded-xl border border-border bg-surface p-3 flex flex-col gap-1.5 select-none">
+    <div className="isolated-widget rounded-2xl glass-surface p-3.5 flex flex-col gap-1.5 select-none">
       {/* Active Cluster Keystroke Step Strip */}
       <div className="flex flex-wrap items-center justify-between gap-2 px-1 pb-1.5 border-b border-border text-sm">
         <div className="flex items-center gap-2 min-w-0">

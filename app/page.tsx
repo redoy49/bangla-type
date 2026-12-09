@@ -189,7 +189,7 @@ export default function HomePage() {
         initial={{ opacity: 0, y: 6 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-        className={`rounded-2xl border border-border bg-surface px-3 sm:px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 transition-opacity duration-200 ${
+        className={`rounded-2xl glass-surface px-3 sm:px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 transition-opacity duration-200 ${
           locked ? "opacity-35 hover:opacity-80" : "opacity-100"
         }`}
       >
@@ -248,7 +248,7 @@ export default function HomePage() {
             <div className="flex flex-wrap items-center gap-2">
               {settings.language === "bangla" ? (
                 <>
-                  <span className="px-3 py-1 rounded-full bg-surface border border-border text-text-dim">
+                  <span className="px-3 py-1 rounded-full glass-pill text-text-dim">
                     {PIPELINE_LABEL[test.detectedPipeline]}
                   </span>
                   {settings.keyboardMode === "avro" && test.romanBuffer && (
@@ -282,7 +282,7 @@ export default function HomePage() {
                 type="button"
                 disabled={creatingRace || locked}
                 onClick={handleStartRace}
-                className="flex items-center gap-1.5 px-3 py-1 rounded-full border border-border bg-surface text-text-dim hover:text-accent hover:border-accent transition-colors cursor-pointer disabled:opacity-40"
+                className="flex items-center gap-1.5 px-3 py-1 rounded-full glass-pill text-text-dim hover:text-accent hover:border-accent transition-colors cursor-pointer disabled:opacity-40"
               >
                 <LuSwords size={12} />
                 {creatingRace ? "Creating…" : "1v1 Race"}
@@ -309,8 +309,8 @@ export default function HomePage() {
                 title="Ghost Caret — races against your Personal Best WPM once you complete 1 test in this layout"
                 className={`flex items-center gap-1.5 px-3 py-1 rounded-full border transition-colors cursor-pointer disabled:opacity-40 ${
                   settings.ghostCaret !== false
-                    ? "border-accent bg-surface-2 text-accent"
-                    : "border-border bg-surface text-text-dim"
+                    ? "glass-pill border-accent text-accent"
+                    : "glass-pill text-text-dim"
                 }`}
               >
                 <LuGhost size={12} />
@@ -322,8 +322,8 @@ export default function HomePage() {
                 onClick={() => setShowLiveDeck((v) => !v)}
                 className={`flex items-center gap-1.5 px-3 py-1 rounded-full border transition-colors cursor-pointer ${
                   showLiveDeck
-                    ? "border-accent bg-surface-2 text-accent"
-                    : "border-border bg-surface text-text-dim hover:text-text"
+                    ? "glass-pill border-accent text-accent"
+                    : "glass-pill text-text-dim hover:text-text"
                 }`}
               >
                 <LuKeyboard size={13} />
@@ -334,7 +334,7 @@ export default function HomePage() {
                 <button
                   type="button"
                   onClick={() => setShowKeymap((v) => !v)}
-                  className="flex items-center gap-1.5 px-3 py-1 rounded-full border border-border bg-surface text-text-dim hover:text-text transition-colors cursor-pointer"
+                  className="flex items-center gap-1.5 px-3 py-1 rounded-full glass-pill text-text-dim hover:text-text transition-colors cursor-pointer"
                 >
                   {showKeymap ? "Hide keymap" : "Keymap"}
                 </button>

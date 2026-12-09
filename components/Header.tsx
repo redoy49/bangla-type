@@ -49,7 +49,7 @@ export default function Header() {
   const isHistory = pathname === "/history";
 
   return (
-    <header className="sticky top-0 z-50 border-b border-border bg-bg">
+    <header className="sticky top-0 z-50 border-b border-glass-border bg-glass backdrop-blur-xl backdrop-saturate-150">
       <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 px-4 sm:px-6 py-3 sm:py-3.5">
         <Link href="/" className="flex items-center gap-2.5 text-lg font-bold tracking-tight shrink-0">
           <BanglaTypeLogo />
@@ -62,8 +62,8 @@ export default function Header() {
             href="/"
             className={`flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full whitespace-nowrap transition-colors duration-150 ${
               isTest
-                ? "bg-surface-2 text-text font-medium border border-border"
-                : "hover:bg-surface-2 hover:text-text"
+                ? "glass-pill text-text font-medium"
+                : "hover:bg-glass-pill hover:text-text"
             }`}
           >
             <LuKeyboard size={15} />
@@ -73,8 +73,8 @@ export default function Header() {
             href="/learn"
             className={`flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full whitespace-nowrap transition-colors duration-150 ${
               isLearn
-                ? "bg-surface-2 text-text font-medium border border-border"
-                : "hover:bg-surface-2 hover:text-text"
+                ? "glass-pill text-text font-medium"
+                : "hover:bg-glass-pill hover:text-text"
             }`}
           >
             <LuGamepad2 size={15} />
@@ -84,8 +84,8 @@ export default function Header() {
             href="/leaderboard"
             className={`flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full whitespace-nowrap transition-colors duration-150 ${
               isLeaderboard
-                ? "bg-surface-2 text-text font-medium border border-border"
-                : "hover:bg-surface-2 hover:text-text"
+                ? "glass-pill text-text font-medium"
+                : "hover:bg-glass-pill hover:text-text"
             }`}
           >
             <LuTrophy size={15} />
@@ -95,8 +95,8 @@ export default function Header() {
             href="/history"
             className={`flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full whitespace-nowrap transition-colors duration-150 ${
               isHistory
-                ? "bg-surface-2 text-text font-medium border border-border"
-                : "hover:bg-surface-2 hover:text-text"
+                ? "glass-pill text-text font-medium"
+                : "hover:bg-glass-pill hover:text-text"
             }`}
           >
             <LuChartColumn size={15} />

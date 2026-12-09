@@ -43,7 +43,7 @@ function HistoryTooltip({
   if (!active || !point) return null;
 
   return (
-    <div className="rounded-lg border border-border bg-surface px-3 py-2 text-xs font-mono tabular-nums">
+    <div className="rounded-lg glass-strong px-3 py-2 text-xs font-mono tabular-nums">
       <div className="text-text-faint mb-1">{point.date} · {point.mode}</div>
       <div className="flex items-center justify-between gap-4">
         <span className="text-text-dim">WPM</span>
@@ -207,7 +207,7 @@ export default function HistoryPage() {
         </div>
       )}
 
-      <div className="rounded-xl border border-border bg-surface overflow-hidden flex flex-col">
+      <div className="rounded-2xl glass-surface overflow-hidden flex flex-col">
         <div className="px-5 py-3.5 border-b border-border flex items-center justify-between">
           <h2 id="history-table-caption" className="font-mono text-[11px] font-semibold text-text-faint uppercase tracking-wider">
             Recent Tests

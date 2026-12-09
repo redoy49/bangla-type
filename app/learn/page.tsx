@@ -157,7 +157,7 @@ export default function LearnPage() {
   return (
     <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 py-3 flex flex-col gap-2.5">
       {/* Slim Hardware Top Control Bar */}
-      <div className="rounded-2xl border border-border bg-surface px-3.5 py-2 flex flex-wrap items-center justify-between gap-2">
+      <div className="rounded-2xl glass-surface px-3.5 py-2 flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <Segmented
             groupId="learnMode"
@@ -181,8 +181,8 @@ export default function LearnPage() {
             aria-pressed={progress.hintsEnabled}
             className={`h-8 inline-flex items-center gap-1.5 px-3 rounded-full text-xs font-medium border transition-colors cursor-pointer ${
               progress.hintsEnabled
-                ? "border-accent bg-surface-2 text-accent"
-                : "border-border bg-bg text-text-dim hover:text-text"
+                ? "glass-pill border-accent text-accent"
+                : "glass-pill text-text-dim hover:text-text"
             }`}
           >
             {progress.hintsEnabled ? <LuEye size={14} /> : <LuEyeOff size={14} />}

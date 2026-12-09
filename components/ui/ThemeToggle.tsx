@@ -14,7 +14,7 @@ export default function ThemeToggle() {
       aria-label="Toggle theme"
       whileHover={{ scale: 1.06 }}
       whileTap={{ scale: 0.88 }}
-      className="w-9 h-9 flex items-center justify-center overflow-hidden rounded-full bg-surface border border-border text-text-dim hover:bg-surface-2 hover:text-accent transition-colors duration-200 cursor-pointer"
+      className="w-9 h-9 flex items-center justify-center overflow-hidden rounded-full glass-pill text-text-dim hover:text-accent transition-colors duration-200 cursor-pointer"
     >
       <AnimatePresence mode="wait" initial={false}>
         <motion.span

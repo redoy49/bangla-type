@@ -153,7 +153,7 @@ export default function RaceRoomPage() {
 
   return (
     <div className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 flex flex-col gap-6">
-      <div className="rounded-2xl border border-border bg-surface px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div className="rounded-2xl glass-surface px-4 py-3 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3 flex-wrap">
           <span className="inline-flex items-center gap-1.5 font-mono text-sm font-semibold text-accent">
             <LuSwords size={16} />
@@ -187,7 +187,7 @@ export default function RaceRoomPage() {
         <button
           type="button"
           onClick={copyInvite}
-          className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-bg border border-border text-xs font-medium hover:border-accent cursor-pointer"
+          className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full glass-pill text-xs font-medium hover:border-accent cursor-pointer"
         >
           {copied ? <LuCheck size={14} className="text-accent" /> : <LuCopy size={14} />}
           {copied ? "Invite link copied!" : "Copy invite link"}

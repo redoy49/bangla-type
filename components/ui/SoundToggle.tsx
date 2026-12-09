@@ -43,7 +43,7 @@ export default function SoundToggle({
 
   return (
     <div ref={rootRef} className="relative shrink-0">
-      <div className="h-8 flex items-center gap-1 px-1.5 rounded-full bg-bg border border-border">
+      <div className="h-8 flex items-center gap-1 px-1.5 rounded-full glass-pill">
         <button
           type="button"
           onClick={handleMuteToggle}
@@ -71,7 +71,7 @@ export default function SoundToggle({
       </div>
 
       {open && (
-        <div className="absolute right-0 top-10 z-50 w-11 py-3 rounded-xl border border-border bg-surface flex flex-col items-center gap-2">
+        <div className="absolute right-0 top-10 z-50 w-11 py-3 rounded-xl glass-strong flex flex-col items-center gap-2">
           <span className="font-mono text-[10px] text-text-dim tabular-nums select-none">
             {Math.round(effectiveVolume * 100)}%
           </span>

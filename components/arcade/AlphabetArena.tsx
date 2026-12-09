@@ -461,7 +461,7 @@ export default function AlphabetArena({
                   type="button"
                   onClick={handleTogglePause}
                   aria-label={hud.status === "paused" ? "Resume game" : "Pause game"}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface border border-border text-xs font-medium text-text hover:border-accent transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full glass-pill text-xs font-medium text-text hover:border-accent transition-colors cursor-pointer"
                 >
                   {hud.status === "paused" ? <LuPlay size={12} /> : <LuPause size={12} />}
                   <span>{hud.status === "paused" ? "Resume" : "Pause"}</span>
@@ -470,7 +470,7 @@ export default function AlphabetArena({
                   type="button"
                   onClick={onRestart}
                   aria-label="Restart wave"
-                  className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-surface border border-border text-text-dim hover:text-text hover:border-accent transition-colors cursor-pointer"
+                  className="inline-flex items-center justify-center w-7 h-7 rounded-full glass-pill text-text-dim hover:text-text hover:border-accent transition-colors cursor-pointer"
                 >
                   <LuRotateCcw size={12} />
                 </button>
@@ -479,8 +479,8 @@ export default function AlphabetArena({
 
             {/* Ready / Stage Intro Overlay */}
             {hud.status === "ready" && (
-              <div className="absolute inset-0 z-10 flex items-center justify-center p-4 bg-bg/95">
-                <div className="w-full max-w-md rounded-2xl border border-border bg-surface p-5 flex flex-col gap-3.5 text-center">
+              <div className="absolute inset-0 z-10 flex items-center justify-center p-4 bg-bg/65 backdrop-blur-sm">
+                <div className="w-full max-w-md rounded-2xl glass-strong p-5 flex flex-col gap-3.5 text-center">
                   <div>
                     <span className="font-mono text-[10px] uppercase tracking-widest text-accent font-semibold">
                       {stageDef.number > 0 ? `Stage ${stageDef.number}` : "Custom Drill"} · {mode.toUpperCase()}
@@ -525,8 +525,8 @@ export default function AlphabetArena({
 
             {/* Paused Overlay */}
             {hud.status === "paused" && (
-              <div className="absolute inset-0 z-20 flex items-center justify-center p-4 bg-bg/95">
-                <div className="rounded-2xl border border-border bg-surface p-5 text-center flex flex-col gap-3 min-w-60">
+              <div className="absolute inset-0 z-20 flex items-center justify-center p-4 bg-bg/65 backdrop-blur-sm">
+                <div className="rounded-2xl glass-strong p-5 text-center flex flex-col gap-3 min-w-60">
                   <h2 className="text-lg font-bold text-text">Wave Paused</h2>
                   <div className="flex items-center justify-center gap-2">
                     <button

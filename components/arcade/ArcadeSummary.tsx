@@ -42,8 +42,8 @@ export default function ArcadeSummary({
   const glyphFont = mode === "english" ? "var(--font-mono)" : "var(--font-bangla)";
 
   return (
-    <div className="absolute inset-0 z-20 flex items-center justify-center p-4 bg-bg/95">
-      <div className="w-full max-w-md rounded-2xl border border-border bg-surface p-5 flex flex-col gap-4">
+    <div className="absolute inset-0 z-20 flex items-center justify-center p-4 bg-bg/75 backdrop-blur-md">
+      <div className="w-full max-w-md rounded-2xl glass-strong p-5 flex flex-col gap-4">
         <div className="flex items-start justify-between gap-3">
           <div>
             <span className="font-mono text-[10px] uppercase tracking-widest text-accent font-semibold">

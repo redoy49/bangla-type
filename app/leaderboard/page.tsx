@@ -83,7 +83,7 @@ export default function LeaderboardPage() {
       </div>
 
       {/* Filter Command Bar */}
-      <div className="rounded-2xl border border-border bg-surface px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <div className="rounded-2xl glass-surface px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-3">
         <Segmented groupId="lb-tab" options={BOARD_TABS} value={tab} onChange={setTab} />
         {tab !== "daily" ? (
           <Segmented
@@ -130,7 +130,7 @@ export default function LeaderboardPage() {
       )}
 
       {/* Responsive Leaderboard Table */}
-      <div className="rounded-xl border border-border bg-surface overflow-hidden">
+      <div className="rounded-2xl glass-surface overflow-hidden">
         <div
           tabIndex={0}
           role="region"

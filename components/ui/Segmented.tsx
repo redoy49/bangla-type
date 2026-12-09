@@ -35,7 +35,7 @@ export default function Segmented<T extends string>({
   const reduceMotion = useReducedMotion();
 
   return (
-    <div className="relative isolate flex flex-wrap items-center gap-0.5 rounded-2xl sm:rounded-full bg-bg border border-border p-0.5 max-w-full">
+    <div className="relative isolate flex flex-wrap items-center gap-0.5 rounded-2xl sm:rounded-full glass-pill p-0.5 max-w-full">
       {options.map((opt, idx) => {
         const active = opt.value === value;
         const prevActive = idx > 0 && options[idx - 1].value === value;

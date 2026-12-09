@@ -64,7 +64,7 @@ function TelemetryTooltip({
   if (!active || !point) return null;
 
   return (
-    <div className="rounded-lg border border-border bg-surface px-3 py-2 text-xs font-mono tabular-nums">
+    <div className="rounded-lg glass-strong px-3 py-2 text-xs font-mono tabular-nums">
       <div className="text-text-faint mb-1">{label}</div>
       <div className="flex items-center justify-between gap-4">
         <span className="text-text-dim">WPM</span>
@@ -445,7 +445,7 @@ export default function ResultScreen({
               <button
                 type="button"
                 onClick={onPracticeWeak}
-                className="flex items-center gap-2 px-3.5 py-2 rounded-full bg-surface border border-border text-text text-sm font-medium transition-colors duration-150 hover:border-accent cursor-pointer"
+                className="flex items-center gap-2 px-3.5 py-2 rounded-full glass-pill text-text text-sm font-medium transition-colors duration-150 hover:border-accent cursor-pointer"
               >
                 <LuTarget size={15} className="text-accent" />
                 Practice weak
@@ -454,7 +454,7 @@ export default function ResultScreen({
             <button
               type="button"
               {...({ commandfor: replayDialogId, command: "show-modal" } as Record<string, string>)}
-              className="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-surface border border-border text-text text-sm font-medium transition-colors duration-150 hover:border-accent cursor-pointer"
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-full glass-pill text-text text-sm font-medium transition-colors duration-150 hover:border-accent cursor-pointer"
             >
               <LuEye size={15} />
               Review words
@@ -463,7 +463,7 @@ export default function ResultScreen({
               type="button"
               disabled={exporting}
               onClick={handleDownloadPng}
-              className="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-surface border border-border text-text text-sm font-medium transition-colors duration-150 hover:border-accent cursor-pointer disabled:opacity-50"
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-full glass-pill text-text text-sm font-medium transition-colors duration-150 hover:border-accent cursor-pointer disabled:opacity-50"
             >
               <LuDownload size={15} />
               {exporting ? "Saving…" : "PNG Card"}
@@ -471,7 +471,7 @@ export default function ResultScreen({
             <button
               type="button"
               onClick={handleShare}
-              className="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-surface border border-border text-text text-sm font-medium transition-colors duration-150 hover:border-accent cursor-pointer"
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-full glass-pill text-text text-sm font-medium transition-colors duration-150 hover:border-accent cursor-pointer"
             >
               {copied ? <LuCheck size={15} /> : <LuShare2 size={15} />}
               {copied ? "Copied!" : "Share"}
@@ -529,7 +529,7 @@ export default function ResultScreen({
       {/* Declarative Mistake Word Replay <dialog> */}
       <dialog
         id={replayDialogId}
-        className="mwg-dialog m-auto w-[min(680px,92vw)] rounded-2xl border border-border bg-surface text-text p-0"
+        className="mwg-dialog m-auto w-[min(680px,92vw)] rounded-2xl glass-strong text-text p-0"
       >
         <div className="flex items-center justify-between px-5 py-4 border-b border-border">
           <h3 className="font-mono text-xs uppercase tracking-wider text-text-dim">
