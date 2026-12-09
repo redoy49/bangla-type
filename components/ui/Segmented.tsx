@@ -48,7 +48,7 @@ export default function Segmented<T extends string>({
               type="button"
               disabled={disabled}
               onClick={() => onChange(opt.value)}
-              className={`relative px-2.5 sm:px-3.5 py-1 rounded-full text-xs sm:text-sm font-medium whitespace-nowrap transition-colors duration-200 ${
+              className={`relative px-2.5 sm:px-3.5 py-1 rounded-full text-xs sm:text-[15px] font-medium whitespace-nowrap transition-colors duration-200 ${
                 active ? "text-accent-contrast" : "text-text-dim hover:text-text"
               } ${disabled ? "opacity-40 cursor-not-allowed" : "cursor-pointer"}`}
             >

@@ -244,7 +244,7 @@ export default function HomePage() {
             onCompositionEnd={test.handleCompositionEnd}
           />
 
-          <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-text-faint">
+          <div className="flex flex-wrap items-center justify-between gap-3 text-[13px] text-text-faint">
             <div className="flex flex-wrap items-center gap-2">
               {settings.language === "bangla" ? (
                 <>

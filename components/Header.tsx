@@ -51,13 +51,13 @@ export default function Header() {
   return (
     <header className="sticky top-0 z-50 border-b border-glass-border bg-glass backdrop-blur-xl backdrop-saturate-150">
       <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 px-4 sm:px-6 py-3 sm:py-3.5">
-        <Link href="/" className="flex items-center gap-2.5 text-lg font-bold tracking-tight shrink-0">
+        <Link href="/" className="flex items-center gap-2.5 text-[20px] font-bold tracking-tight shrink-0">
           <BanglaTypeLogo />
           <span>
             Bangla<span className="text-accent">Type</span>
           </span>
         </Link>
-        <nav className="flex flex-wrap items-center gap-1 sm:gap-1.5 text-xs sm:text-sm text-text-dim max-w-full">
+        <nav className="flex flex-wrap items-center gap-1 sm:gap-1.5 text-xs sm:text-[15px] text-text-dim max-w-full">
           <Link
             href="/"
             className={`flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full whitespace-nowrap transition-colors duration-150 ${

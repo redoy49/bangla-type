@@ -310,7 +310,7 @@ export default function TypingArea({
   return (
     <div
       onClick={() => inputRef.current?.focus({ preventScroll: true })}
-      className={`typing-stage relative select-none cursor-text py-2 text-[32px] ${
+      className={`typing-stage relative select-none cursor-text py-2 text-[35px] ${
         locale === "bn"
           ? "font-bangla font-medium tracking-normal leading-[1.85]"
           : "font-commissioner font-[440] tracking-normal leading-relaxed"
