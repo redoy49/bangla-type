@@ -160,6 +160,56 @@ export default function TypingArea({
     }
   }, [disabled, inputRef]);
 
+  // Return focus to the typing input after pointer-clicking toolbar/control buttons,
+  // and capture printable keystrokes anywhere on the page unless an input/dialog is active.
+  useEffect(() => {
+    if (disabled) return;
+
+    function isEditableOrModal(el: Element | null): boolean {
+      if (!el) return false;
+      const tag = el.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return true;
+      if ((el as HTMLElement).isContentEditable) return true;
+      if (el.closest("dialog[open], [popover]:popover-open")) return true;
+      return false;
+    }
+
+    function onDocumentClick(e: MouseEvent) {
+      // Only refocus after pointer clicks (e.detail > 0), preserving keyboard Tab navigation
+      if (e.detail === 0) return;
+      const target = e.target as Element | null;
+      const btn = target?.closest("button");
+      if (!btn) return;
+      if (btn.hasAttribute("commandfor") || btn.closest("dialog, [popover], [data-no-refocus]")) {
+        return;
+      }
+      btn.blur();
+      requestAnimationFrame(() => {
+        if (!isEditableOrModal(document.activeElement)) {
+          inputRef.current?.focus({ preventScroll: true });
+        }
+      });
+    }
+
+    function onWindowKeyDown(e: KeyboardEvent) {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const input = inputRef.current;
+      if (!input || document.activeElement === input) return;
+      if (isEditableOrModal(document.activeElement)) return;
+      if (e.key.length !== 1) return;
+      if (document.activeElement?.tagName === "BUTTON" && e.key === " ") return;
+
+      input.focus({ preventScroll: true });
+    }
+
+    document.addEventListener("click", onDocumentClick);
+    window.addEventListener("keydown", onWindowKeyDown, { capture: true });
+    return () => {
+      document.removeEventListener("click", onDocumentClick);
+      window.removeEventListener("keydown", onWindowKeyDown, { capture: true });
+    };
+  }, [disabled, inputRef]);
+
   // Smooth Ghost Pacer timer: updates state only when the ghost advances by 1 character
   useEffect(() => {
     if (!running || !ghostWpm || ghostWpm <= 0) {
