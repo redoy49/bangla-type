@@ -1,6 +1,7 @@
 "use client";
 
 import { memo, useMemo } from "react";
+import { LuDelete } from "react-icons/lu";
 import {
   resolveAvroDeckHint,
   resolveBijoyDeckHint,
@@ -170,8 +171,9 @@ const LiveKeyboardDeck = memo(function LiveKeyboardDeck({
 
         <div className="flex flex-wrap items-center gap-1.5">
           {hintState.isTypo ? (
-            <span className="px-2.5 py-0.5 rounded-full border border-danger bg-surface-2 text-danger font-mono text-xs">
-              ⌫ Backspace to fix
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-danger bg-surface-2 text-danger font-mono text-xs">
+              <LuDelete size={13} />
+              Backspace to fix
             </span>
           ) : (
             hintState.clusterSteps.map((s, idx) => {

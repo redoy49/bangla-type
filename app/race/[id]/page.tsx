@@ -145,14 +145,14 @@ export default function RaceRoomPage() {
 
   if (!room) {
     return (
-      <div className="flex-1 max-w-7xl w-full mx-auto px-6 py-12 text-sm text-text-dim">
+      <div className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-12 text-sm text-text-dim">
         Connecting to race room…
       </div>
     );
   }
 
   return (
-    <div className="flex-1 max-w-7xl w-full mx-auto px-6 py-8 flex flex-col gap-6">
+    <div className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 flex flex-col gap-6">
       <div className="rounded-2xl border border-border bg-surface px-4 py-3 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3 flex-wrap">
           <span className="inline-flex items-center gap-1.5 font-mono text-sm font-semibold text-accent">

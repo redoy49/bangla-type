@@ -111,7 +111,7 @@ export default function ArcadeSummary({
           <button
             type="button"
             onClick={onPlayAgain}
-            className="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-surface-2 border border-border hover:border-accent/50 text-xs font-semibold text-text transition-colors cursor-pointer"
+            className="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-surface-2 border border-border hover:border-accent text-xs font-semibold text-text transition-colors cursor-pointer"
           >
             <LuRotateCcw size={14} />
             Play Again
@@ -121,7 +121,7 @@ export default function ArcadeSummary({
             <button
               type="button"
               onClick={onDrillWeak}
-              className="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-surface-2 border border-accent/40 hover:bg-accent/10 text-xs font-semibold text-accent transition-colors cursor-pointer"
+              className="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-surface-2 border border-accent hover:bg-surface text-xs font-semibold text-accent transition-colors cursor-pointer"
             >
               <LuSparkles size={14} />
               Drill Weak

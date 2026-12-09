@@ -7,7 +7,7 @@ import Segmented from "@/components/ui/Segmented";
 import type { LeaderboardEntry } from "@/lib/leaderboard/store";
 
 type BoardTab = "bijoy" | "avro" | "english" | "daily";
-type BoardDuration = "15" | "30" | "60" | "180" | "300";
+type BoardDuration = "30" | "60" | "180" | "300";
 
 const BOARD_TABS: { value: BoardTab; label: string }[] = [
   { value: "bijoy", label: "Bijoy Bayanno" },
@@ -17,7 +17,6 @@ const BOARD_TABS: { value: BoardTab; label: string }[] = [
 ];
 
 const DURATIONS: { value: BoardDuration; label: string }[] = [
-  { value: "15", label: "15s" },
   { value: "30", label: "30s" },
   { value: "60", label: "60s" },
   { value: "180", label: "3m" },
@@ -64,7 +63,7 @@ export default function LeaderboardPage() {
   const topThree = entries.slice(0, 3);
 
   return (
-    <div className="flex-1 max-w-7xl w-full mx-auto px-6 py-8 flex flex-col gap-6">
+    <div className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-xl font-bold tracking-tight flex items-center gap-2">

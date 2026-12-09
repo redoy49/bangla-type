@@ -146,7 +146,7 @@ export default function HistoryPage() {
   }, [history]);
 
   return (
-    <div className="flex-1 max-w-7xl w-full mx-auto px-6 py-8 flex flex-col gap-6">
+    <div className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 flex flex-col gap-6">
       <h1 className="text-xl font-bold tracking-tight">Analytics</h1>
 
       <div className="border-y border-border grid grid-cols-2 sm:grid-cols-4">

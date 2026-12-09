@@ -540,7 +540,7 @@ export default function AlphabetArena({
                     <button
                       type="button"
                       onClick={onRestart}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-surface-2 border border-border text-xs font-medium text-text hover:border-accent/50 cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-surface-2 border border-border text-xs font-medium text-text hover:border-accent cursor-pointer"
                     >
                       <LuRotateCcw size={13} />
                       Restart
