@@ -76,6 +76,29 @@ export function getPassagePresets(language: Language) {
   return language === "english" ? passagesData.english : passagesData.bangla;
 }
 
+const ENGLISH_ALPHABET = "abcdefghijklmnopqrstuvwxyz".split("");
+
+const BANGLA_ALPHABET_AND_SIGNS = [
+  // স্বরবর্ণ (১১)
+  "অ", "আ", "ই", "ঈ", "উ", "ঊ", "ঋ", "এ", "ঐ", "ও", "ঔ",
+  // ব্যঞ্জনবর্ণ ও বিশেষ চিহ্ন (৩৯)
+  "ক", "খ", "গ", "ঘ", "ঙ",
+  "চ", "ছ", "জ", "ঝ", "ঞ",
+  "ট", "ঠ", "ড", "ঢ", "ণ",
+  "ত", "থ", "দ", "ধ", "ন",
+  "প", "ফ", "ব", "ভ", "ম",
+  "য", "র", "ল", "শ", "ষ", "স", "হ",
+  "ড়", "ঢ়", "য়", "ৎ", "ং", "ঃ", "ঁ",
+  // কার চিহ্ন (ক-কার থেকে কৌ-কার)
+  "কা", "কি", "কী", "কু", "কূ", "কৃ", "কে", "কৈ", "কো", "কৌ",
+  // ফলা ও রেফ চিহ্ন (য, র, রেফ, ব, ল, ম, ন)
+  "ক্য", "ক্র", "র্ক", "ক্ব", "ক্ল", "স্ম", "স্ন",
+];
+
+export function generateAlphabetWords(language: Language): string[] {
+  return language === "english" ? [...ENGLISH_ALPHABET] : [...BANGLA_ALPHABET_AND_SIGNS];
+}
+
 export function generateWordStream(
   language: Language,
   category: BanglaCategory = "general",

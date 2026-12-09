@@ -1,16 +1,13 @@
 "use client";
 
-import { LuShieldAlert } from "react-icons/lu";
 import Segmented from "@/components/ui/Segmented";
 import { getPassagePresets } from "@/lib/wordGenerator";
 import type {
-  BanglaCategory,
   Duration,
   KeyboardMode,
   Language,
   TestMode,
   TestSettings,
-  WordCount,
 } from "@/lib/types";
 
 interface ModeSwitcherProps {
@@ -30,45 +27,25 @@ const KEYBOARD_MODES: { value: KeyboardMode; label: string; forLanguage: Languag
   { value: "bijoy", label: "Bijoy", forLanguage: "bangla" },
 ];
 
-const TEST_MODES: { value: TestMode; label: string }[] = [
-  { value: "time", label: "Time" },
-  { value: "words", label: "Words" },
-  { value: "passage", label: "Exam" },
-  { value: "daily", label: "Daily" },
-  { value: "practice", label: "Practice" },
-  { value: "custom", label: "Custom" },
-];
-
 const TIME_DURATIONS: { value: `${Duration}`; label: string }[] = [
-  { value: "15", label: "15s" },
   { value: "30", label: "30s" },
   { value: "60", label: "60s" },
-];
-
-const EXAM_DURATIONS: { value: `${Duration}`; label: string }[] = [
-  { value: "60", label: "1m" },
-  { value: "180", label: "3m" },
-  { value: "300", label: "5m" },
-];
-
-const WORD_COUNTS: { value: `${WordCount}`; label: string }[] = [
-  { value: "10", label: "10" },
-  { value: "25", label: "25" },
-  { value: "50", label: "50" },
-  { value: "100", label: "100" },
-];
-
-const CATEGORIES: { value: BanglaCategory; label: string }[] = [
-  { value: "general", label: "General" },
-  { value: "formal", label: "Office" },
-  { value: "exam", label: "Exam" },
-  { value: "journalism", label: "News" },
-  { value: "casual", label: "Casual" },
 ];
 
 export default function ModeSwitcher({ settings, onChange, locked }: ModeSwitcherProps) {
   const availableKeyboardModes = KEYBOARD_MODES.filter((m) => m.forLanguage === settings.language);
   const presets = getPassagePresets(settings.language);
+
+  const testModes: { value: TestMode; label: string }[] = [
+    { value: "time", label: "Time" },
+    { value: "alphabet", label: settings.language === "bangla" ? "বর্ণমালা" : "Alphabet" },
+    { value: "custom", label: "Custom" },
+  ];
+
+  const activeMode: TestMode =
+    settings.testMode === "alphabet" || settings.testMode === "custom" ? settings.testMode : "time";
+
+  const activeDuration: `${Duration}` = settings.duration === 60 ? "60" : "30";
 
   return (
     <div className="flex flex-wrap items-center gap-2 text-sm">
@@ -90,16 +67,12 @@ export default function ModeSwitcher({ settings, onChange, locked }: ModeSwitche
 
       <Segmented
         groupId="testMode"
-        options={TEST_MODES}
-        value={settings.testMode}
+        options={testModes}
+        value={activeMode}
         disabled={locked}
         divided
         onChange={(m) => {
-          if (m === "passage" && settings.duration < 60) {
-            onChange({ testMode: m, duration: 180 });
-          } else if (m === "daily") {
-            onChange({ testMode: m, duration: 60 });
-          } else if (m === "time" && settings.duration > 60) {
+          if (m === "time" && settings.duration !== 30 && settings.duration !== 60) {
             onChange({ testMode: m, duration: 30 });
           } else {
             onChange({ testMode: m });
@@ -107,63 +80,17 @@ export default function ModeSwitcher({ settings, onChange, locked }: ModeSwitche
         }}
       />
 
-      {settings.testMode === "time" && (
+      {activeMode === "time" && (
         <Segmented
           groupId="duration"
           options={TIME_DURATIONS}
-          value={String(settings.duration > 60 ? 30 : settings.duration) as `${Duration}`}
+          value={activeDuration}
           disabled={locked}
           onChange={(d) => onChange({ duration: Number(d) as Duration })}
         />
       )}
 
-      {settings.testMode === "passage" && (
-        <Segmented
-          groupId="examDuration"
-          options={EXAM_DURATIONS}
-          value={String(settings.duration < 60 ? 180 : settings.duration) as `${Duration}`}
-          disabled={locked}
-          onChange={(d) => onChange({ duration: Number(d) as Duration })}
-        />
-      )}
-
-      {settings.testMode === "words" && (
-        <Segmented
-          groupId="wordCount"
-          options={WORD_COUNTS}
-          value={String(settings.wordCount) as `${WordCount}`}
-          disabled={locked}
-          onChange={(w) => onChange({ wordCount: Number(w) as WordCount })}
-        />
-      )}
-
-      {settings.language === "bangla" &&
-        (settings.testMode === "time" || settings.testMode === "words" || settings.testMode === "practice") && (
-          <Segmented
-            groupId="category"
-            options={CATEGORIES}
-            value={settings.category}
-            disabled={locked}
-            onChange={(c) => onChange({ category: c })}
-          />
-        )}
-
-      <button
-        type="button"
-        disabled={locked}
-        onClick={() => onChange({ examMode: !settings.examMode })}
-        title="Strict Mode: disable Backspace"
-        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${
-          settings.examMode
-            ? "border-accent bg-accent text-accent-contrast"
-            : "border-border bg-bg text-text-dim hover:text-text"
-        } ${locked ? "opacity-40 cursor-not-allowed" : "cursor-pointer"}`}
-      >
-        <LuShieldAlert size={13} />
-        No Backspace
-      </button>
-
-      {settings.testMode === "custom" && (
+      {activeMode === "custom" && (
         <div className="w-full mt-2 flex flex-col gap-2">
           <div className="flex flex-wrap items-center gap-1.5 text-xs">
             <span className="text-text-faint font-mono uppercase tracking-wider mr-1">Presets:</span>

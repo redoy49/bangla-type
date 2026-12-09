@@ -65,8 +65,17 @@ export default function HomePage() {
   const savedResultRef = useRef<number | null>(null);
 
   useEffect(() => {
+    const loaded = loadSettings(DEFAULT_SETTINGS);
+    const normalizedDuration = loaded.duration === 60 ? 60 : 30;
+    const normalizedMode =
+      loaded.testMode === "alphabet" || loaded.testMode === "custom" ? loaded.testMode : "time";
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setSettings(loadSettings(DEFAULT_SETTINGS));
+    setSettings({
+      ...loaded,
+      duration: normalizedDuration,
+      testMode: normalizedMode,
+      examMode: false,
+    });
     setHydrated(true);
   }, []);
 

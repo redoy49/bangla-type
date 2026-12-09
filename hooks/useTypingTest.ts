@@ -37,6 +37,7 @@ import type { InputPipelineSource, TestSettings } from "@/lib/types";
 import { calculateConsistency } from "@/lib/utils/accuracy";
 import { containsBangla } from "@/lib/utils/unicodeHelper";
 import {
+  generateAlphabetWords,
   generateDailyWords,
   generatePassageWords,
   generateWords,
@@ -287,6 +288,9 @@ export function useTypingTest(
     if (settings.testMode === "custom" && settings.customText.trim()) {
       return settings.customText.trim().split(/\s+/);
     }
+    if (settings.testMode === "alphabet") {
+      return generateAlphabetWords(settings.language);
+    }
     if (settings.testMode === "daily") {
       return generateDailyWords(settings.language);
     }
@@ -483,6 +487,7 @@ export function useTypingTest(
       settings.testMode === "words" ||
       settings.testMode === "passage" ||
       settings.testMode === "daily" ||
+      settings.testMode === "alphabet" ||
       settings.testMode === "custom";
 
     if (isFiniteList && isWordCountReached(idx + 1, wordsRef.current.length)) {

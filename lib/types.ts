@@ -1,6 +1,6 @@
 export type Language = "english" | "bangla";
 export type KeyboardMode = "english" | "avro" | "bijoy";
-export type TestMode = "time" | "words" | "passage" | "daily" | "practice" | "custom";
+export type TestMode = "time" | "words" | "passage" | "daily" | "practice" | "alphabet" | "custom";
 export type Duration = 15 | 30 | 60 | 180 | 300;
 export type WordCount = 10 | 25 | 50 | 100;
 export type BanglaCategory = "general" | "formal" | "exam" | "journalism" | "casual";
